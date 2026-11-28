@@ -1,4 +1,12 @@
-# cljgen
+<p align="center"><img src="docs/assets/banner.png" alt="cljgen: Generates project files from your own templates, with settings in EDN" width="880"></p>
+
+<p align="center"><strong>Generates project files from your own templates, with settings in EDN</strong></p>
+
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/clojure-cljgen" alt="License"></a> <a href="https://github.com/conao3/clojure-cljgen/stargazers"><img src="https://img.shields.io/github/stars/conao3/clojure-cljgen?style=flat" alt="GitHub stars"></a></p>
+
+<p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+
+<h1>cljgen</h1>
 
 A flexible template generator for Clojure projects and files.
 
