@@ -1,0 +1,2 @@
+{:files {:extensions #{"edn"}
+         :ignore #{"target" ".cpcache" ".clj-kondo" ".lsp"}}}

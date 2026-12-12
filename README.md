@@ -16,7 +16,7 @@ cljgen is a command-line tool that generates project scaffolding and files from 
 
 ## Installation
 
-Clone this repository and build with your preferred Clojure build tool.
+With Nix and flakes enabled, run `nix run github:conao3/clojure-cljgen -- list` to list your installed templates. In a checkout, build the native CLI with `nix build` and run `./result/bin/cljgen`.
 
 ## Usage
 
@@ -68,7 +68,7 @@ The configuration directory follows this structure:
 
 ```
 <config-dir>/
-└── template/
+└── templates/
     └── <path/to/template>/
         └── <template-name>/
             ├── .cljgen.yml
@@ -77,7 +77,7 @@ The configuration directory follows this structure:
 
 **Key points:**
 
-- The `template` folder is required
+- The `templates` folder is required
 - Nested directories are supported and become part of the template name
 - `.cljgen.yml` marks the root of each template
 
@@ -105,22 +105,22 @@ sample/templates/project/c/
     └── main.c
 ```
 
-### Parameterized Project Template
+### Generate a Clojure CLI
 
-A Clojure project with dynamic path substitution using `{{repo-name}}`:
+From a checkout of cljgen, choose a fresh destination. The generator writes each rendered file directly and can overwrite existing files.
 
+```bash
+nix run . -- gen --config-dir sample --template project/clojure -C ./demo-cli '{:repo-name "demo-cli"}'
+cd demo-cli
+git init
+git add .
+nix develop --command make check
+nix run .
 ```
-sample/templates/project/clojure/
-├── .cljgen.yml
-├── deps.edn
-├── Makefile
-├── src/
-│   └── {{repo-name}}/
-│       └── core.clj
-└── test/
-    └── {{repo-name}}/
-        └── core_test.clj
-```
+
+The [Clojure template](sample/templates/project/clojure) uses JDK 25, Clojure CLI and Kaocha. The namespace `demo-cli.core` lives in `src/demo_cli/core.clj`. The test checks that the program prints `Hello, world!`. Both Nix and Clojure dependencies have lockfiles.
+
+Run `make check` from the cljgen repository root to generate a temporary project and run its checks.
 
 ## License
 

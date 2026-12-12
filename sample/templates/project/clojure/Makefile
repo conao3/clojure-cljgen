@@ -1,28 +1,23 @@
-all:
-
-TARGET := {{ repo-name }}
+.PHONY: check
+check:
+	nix fmt -- --ci
+	cljstyle check
+	clj-kondo --lint src test
+	clojure -M:dev:test
 
 .PHONY: test
 test:
-	clj -M:test
+	clojure -M:dev:test
 
-.PHONY: clean
-clean:
-	rm -rf target
+.PHONY: format
+format:
+	nix fmt
+
+.PHONY: lock
+lock:
+	nix flake lock
+	nix run .#deps-lock -- --deps-include deps.edn
 
 .PHONY: build
-build: clean
-	clean -T:build uberjar
-
-.PHONY: build.native
-build.native: target/${TARGET}
-
-target/$(TARGET): build
-	native-image \
-		-jar target/$(TARGET)-standalone.jar \
-		-H:+ReportExceptionStackTraces \
-		--report-unsupported-elements-at-runtime \
-		--features=clj_easy.graal_build_time.InitClojureClasses \
-		--verbose \
-		--no-fallback \
-		$@
+build:
+	nix build
