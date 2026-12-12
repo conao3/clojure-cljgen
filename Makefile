@@ -4,10 +4,16 @@ all:
 check:
 	@set -eu; \
 	mkdir -p .claude-dev/scratch; \
-	project=$$(mktemp -d "$$PWD/.claude-dev/scratch/cljgen.XXXXXXXX"); \
-	trap 'rm -rf "$$project"' EXIT; \
-	nix run . -- gen --config-dir sample --template project/clojure -C "$$project" '{:repo-name "demo-cli"}'; \
-	cd "$$project"; \
+	tmp=$$(mktemp -d "$$PWD/.claude-dev/scratch/cljgen.XXXXXXXX"); \
+	trap 'rm -rf "$$tmp"' EXIT; \
+	cli=$$(nix build --no-link --print-out-paths .)/bin/cljgen; \
+	mkdir -p "$$tmp/home/.config"; \
+	ln -s "$$PWD/sample" "$$tmp/home/.config/cljgen"; \
+	HOME="$$tmp/home" "$$cli" list | grep -Fx project/clojure; \
+	"$$cli" list --config-dir sample | grep -Fx project/clojure; \
+	if "$$cli" gen --config-dir "$$tmp/empty" --template project/clojure -C "$$tmp/missing" '{}'; then exit 1; fi; \
+	HOME="$$tmp/home" "$$cli" gen --template project/clojure -C "$$tmp/project" '{:repo-name "demo-cli"}'; \
+	cd "$$tmp/project"; \
 	test -f src/demo_cli/core.clj; \
 	test -f test/demo_cli/core_test.clj; \
 	git init -q; \

@@ -36,6 +36,8 @@
   "Emit template."
   [template base-dir config-dir template-args]
   (let [template-dir (fs/file config-dir "templates" template)]
+    (when-not (fs/regular-file? (fs/file template-dir ".cljgen.yml"))
+      (throw (ex-info (str "Template not found: " template-dir) {:template template})))
     (doseq [template-file (file-seq template-dir)]
       (when (and (fs/regular-file? template-file)
                  (not (= ".cljgen.yml" (fs/file-name template-file))))
@@ -53,8 +55,7 @@
    {:help {:desc "Show help"
            :alias :h}
     :config-dir {:desc "Template dir"
-                 :default-desc "<dir>"
-                 :default (str (fs/file (fs/home) ".config" "cljgen"))}
+                 :default-desc "~/.config/cljgen"}
     :template {:desc "Template name"}
     :change-dir {:desc "Expand directory (Default: current-directory)"
                  :alias :C
@@ -82,9 +83,8 @@
   [& raw-args]
   (let [{:keys [opts args] :as a} (cli/parse-args raw-args cli-spec)
         [cmd & args] args
-        config-dir (if (fs/absolute? (:config-dir opts))
-                     (:config-dir opts)
-                     (str (fs/file (:config-dir opts))))]
+        config-dir (or (:config-dir opts)
+                       (str (fs/file (or (System/getenv "HOME") (fs/home)) ".config" "cljgen")))]
     (log/info ["-main args" a])
     (when (:help opts)
       (println (get-help cli-spec))
