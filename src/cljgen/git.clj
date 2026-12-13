@@ -167,7 +167,7 @@
   revisions stay available.  Returns `{:repo :git-dir :url?}`."
   [repo cache-dir]
   (if (local-repo? repo)
-    (let [dir (str (fs/absolutize repo))
+    (let [dir (str (fs/normalize (fs/absolutize repo)))
           git-dir (git-or-nil ["-C" dir "rev-parse" "--absolute-git-dir"])]
       (when-not git-dir
         (throw (ex-info (str repo " is not a git repository") {:repo repo})))
