@@ -37,6 +37,11 @@
           native = cljpkgs.mkGraalBin {
             cljDrv = jar;
             src = "${jar.lib}/${jar.artifactId}-${jar.version}.jar";
+            # Jinjava pulls in slf4j; keep tools.logging on java.util.logging so
+            # no slf4j logger factory is created at image build time.
+            extraNativeImageBuildArgs = [
+              "-J-Dclojure.tools.logging.factory=clojure.tools.logging.impl/jul-factory"
+            ];
           };
         };
 

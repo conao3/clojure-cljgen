@@ -3,6 +3,16 @@
   "git-deps": [],
   "mvn-deps": [
     {
+      "mvn-path": "aero/aero/1.1.6/aero-1.1.6.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-9LCpJy2lDICRxVKcn+NVxHI08e65X+kiluLCP3h/PSI="
+    },
+    {
+      "mvn-path": "aero/aero/1.1.6/aero-1.1.6.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-WUXPjq14D3SX6G8piWPyeGgdUZrpshvpSfrFQg8F01A="
+    },
+    {
       "mvn-path": "babashka/fs/0.5.34/fs-0.5.34.jar",
       "mvn-repo": "https://repo.clojars.org/",
       "hash": "sha256-rk5xGgcCWGQQlHmLYt3Fbabn0G2ORW33+dIOWqqG8eo="
@@ -11,6 +21,96 @@
       "mvn-path": "babashka/fs/0.5.34/fs-0.5.34.pom",
       "mvn-repo": "https://repo.clojars.org/",
       "hash": "sha256-VK10etcA91a86hNnOjMrQaFAdth8v1djn9C9C0VTfnA="
+    },
+    {
+      "mvn-path": "ch/obermuhlner/big-math/2.0.0/big-math-2.0.0.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-52c8t9EW5N4qQqSD8fFtkaGSKKCms+Fnz/iXk07WjvY="
+    },
+    {
+      "mvn-path": "ch/obermuhlner/big-math/2.0.0/big-math-2.0.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-lMlCvu+8IfXvvLVFJodhYEMfjNXZKdDqPwNCJ9c9W0M="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/core/jackson-annotations/2.20/jackson-annotations-2.20.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-lZov+y1ZFDb1Hxg8alIfyJNHkS9xG/DK4AjN8EXZUxk="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/core/jackson-annotations/2.20/jackson-annotations-2.20.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-TXQMRHjdCNCJ7NxtBjIopVoRp+jkl9pDOPhy+BFXlKQ="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/core/jackson-core/2.20.1/jackson-core-2.20.1.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-/6tNlX2qJ5bPJMtm0LeKcJDxvL4Xw6RXjwmv+q8TcIk="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/core/jackson-core/2.20.1/jackson-core-2.20.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-FuBJqySPgqpssEjwTVLvPuH1TIDaHSY68k++UM9ueX4="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/core/jackson-databind/2.20.1/jackson-databind-2.20.1.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-NLvrRSb/9PhWWxIQa/haavy66FiWbUibVCFKxGsuJug="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/core/jackson-databind/2.20.1/jackson-databind-2.20.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-vP3yeCUyMraDq1HeLcvI+Y8g9Hc4wRHs/SyFxBsTHOw="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.20.1/jackson-dataformat-yaml-2.20.1.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Aw8dkfffJ46G4bo+Ep+1IIcawWzlMBfHNfcIgjvpcNs="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.20.1/jackson-dataformat-yaml-2.20.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-JrotoAFsKiNbPccCc5xm3O6xjKBURirhVE2srfnguSU="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/dataformat/jackson-dataformats-text/2.20.1/jackson-dataformats-text-2.20.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-bIZ3yvUcuerYfbYmiPNR3MxDrPkAqONHcuQQ0TOPaqs="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.20.1/jackson-datatype-jdk8-2.20.1.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-aCHN1pXpXE5oU+yFWnQyxx8vS+MYs8oZD7v4ouX5gfI="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.20.1/jackson-datatype-jdk8-2.20.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-8wD9EAzEe+2gwdEzUYBk7JUxTro0Gx/ZF4wCFYC5HJ4="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/jackson-base/2.20.1/jackson-base-2.20.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-C3SKsMx/KH21tgGMYUz+Z+fh9NgJQc4vQdMXzMO1tcU="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/jackson-bom/2.20.1/jackson-bom-2.20.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-DGRn7UyMc5JSTOcDymzj7YhZbuw5DxOwwmTy+WEwilQ="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/jackson-parent/2.20/jackson-parent-2.20.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-tDt/XGLoaxZPrnCuF9aRHF22B5mvAQVzYK/aguSEW+U="
+    },
+    {
+      "mvn-path": "com/fasterxml/jackson/module/jackson-modules-java8/2.20.1/jackson-modules-java8-2.20.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ARd18sV1jwGRus7bTlFDj6/crz2rJUi/xLfXlaRUNg0="
+    },
+    {
+      "mvn-path": "com/fasterxml/oss-parent/70/oss-parent-70.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-JsqO1vgsnS7XzTIpgQW7ZcD52JnbYXV6CXQVhvqTpjk="
     },
     {
       "mvn-path": "com/github/clj-easy/graal-build-time/1.0.6/graal-build-time-1.0.6.jar",
@@ -23,6 +123,1446 @@
       "hash": "sha256-44X1EnZXqK2MKKp72kHV97gVCBRSOTQ0lokaxKFQoe4="
     },
     {
+      "mvn-path": "com/google/analytics/google-analytics-admin-bom/0.74.0/google-analytics-admin-bom-0.74.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-HFrMDfTZgwiRpxsbexCbKfTDn8K5IaE91F3xWEJpiQY="
+    },
+    {
+      "mvn-path": "com/google/analytics/google-analytics-data-bom/0.75.0/google-analytics-data-bom-0.75.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-A+Nu/HE2Q3le++arxPMyiWPaMwlQNbfKuje/Rok+mXo="
+    },
+    {
+      "mvn-path": "com/google/api-client/google-api-client-bom/2.7.2/google-api-client-bom-2.7.2.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-o5uDySbr9qL5GIOI3FQpvHQcs90QFld1UyBnGD99M6w="
+    },
+    {
+      "mvn-path": "com/google/api/gapic-generator-java-bom/2.59.0/gapic-generator-java-bom-2.59.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-pWpCG8wsh+rmWOb+YHL1d+vrvPh0Y5a6r65cay6ZD9w="
+    },
+    {
+      "mvn-path": "com/google/api/gapic-generator-java-pom-parent/2.59.0/gapic-generator-java-pom-parent-2.59.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-1N/9Z+uV3gHYhBYvxGTJkWSwT/OdZZYDKZJtsMblpcw="
+    },
+    {
+      "mvn-path": "com/google/api/gax-bom/2.67.0/gax-bom-2.67.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-O/O9nx0dcK+8eQH6WkO4BzJMxl5g+QqSu0GFhdCuRuk="
+    },
+    {
+      "mvn-path": "com/google/area120/google-area120-tables-bom/0.68.0/google-area120-tables-bom-0.68.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-g38IDokCvVTSNC1LJjff4ywxYmJQ2vt6kFSM6dsZKr0="
+    },
+    {
+      "mvn-path": "com/google/auth/google-auth-library-bom/1.36.0/google-auth-library-bom-1.36.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-C/T3bNyghI3tk2h29tsjNoycLw4aKa986pHsC4fmDkw="
+    },
+    {
+      "mvn-path": "com/google/cloud/first-party-dependencies/3.49.0/first-party-dependencies-3.49.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-CtiBaciCOyrwuU1YsCSumansjQflRNQE/tzd/XeazwY="
+    },
+    {
+      "mvn-path": "com/google/cloud/gapic-libraries-bom/1.58.0/gapic-libraries-bom-1.58.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-0HV+aYhmlYNOefyUdfRl+jPpfVqG9LoXlYhBg//Dkz4="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-accessapproval-bom/2.65.0/google-cloud-accessapproval-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-khCsNo+AIgSPwB7aIFTYJM1Cn2KHDiQ/OEdmCSOr0xs="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-advisorynotifications-bom/0.53.0/google-cloud-advisorynotifications-bom-0.53.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-lvZQ4VDXqVeAZieHSvLQsCtjdYOXc6TFtsSzPoUmO5U="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-aiplatform-bom/3.65.0/google-cloud-aiplatform-bom-3.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-5Fm9GX0p2CJz2HGeWDTlUKNPXCqJLar7x5xzdCmJ9D0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-alloydb-bom/0.53.0/google-cloud-alloydb-bom-0.53.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-+aWCok6fjfM0VnKWItY2FlIikpBAnlgQqPtM4S2hveU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-alloydb-connectors-bom/0.42.0/google-cloud-alloydb-connectors-bom-0.42.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-jD1GyCx32D8fmMpX+SLAg8po0s+xpFCB6gNYeHv+SlA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-analyticshub-bom/0.61.0/google-cloud-analyticshub-bom-0.61.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-MBKuzJyZfFQoQPPovQKMBfyIdeXGPJZMTh6rj2EwR0g="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-api-gateway-bom/2.64.0/google-cloud-api-gateway-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-3wee3ScvMBPhB4sSuDK+aszMrB/H/mE9ixO/J6JiuiU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-apigee-connect-bom/2.64.0/google-cloud-apigee-connect-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-DMRVXAr8Jvh5Y+WSA9JdNUh1J13DUc+AkGyA6vhWxqg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-apigee-registry-bom/0.64.0/google-cloud-apigee-registry-bom-0.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-fthlgTXVsKO3LsRIgf0vtau6NpOBS3740IqCzlVE594="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-apihub-bom/0.17.0/google-cloud-apihub-bom-0.17.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-GmlRgjVIpmge026ZTnrek8W7REQpgJM+IJnWHOpVxeM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-apikeys-bom/0.62.0/google-cloud-apikeys-bom-0.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-thTsidfe0dg/46QWlXOWWrr6g+ZI1RksrGe6AZy0Qzc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-appengine-admin-bom/2.64.0/google-cloud-appengine-admin-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-LhKawmj+3a0eLHPmFdGumMXjhIg0occjucusMI03C/k="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-apphub-bom/0.28.0/google-cloud-apphub-bom-0.28.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-nAflk35BWwXWsgxzVH2EZ63WJVLTyFx2jycKpMCbSls="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-artifact-registry-bom/1.63.0/google-cloud-artifact-registry-bom-1.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Wr4lF3PR3c6phxW0SvDRf+0D20PSRi1EpLlEPUtNdi4="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-asset-bom/3.68.0/google-cloud-asset-bom-3.68.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-M7viv2ZxWgluiZki0utPc5Temf2buXOpezlrnLg7wz0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-assured-workloads-bom/2.64.0/google-cloud-assured-workloads-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-DzTofx+sqV1msEGDn4nK9JSLfHKOUOlK7H7Er/0AA6g="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-automl-bom/2.64.0/google-cloud-automl-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-WA25TeBU2i2OgrVBrpz0pBICGppz0/wKYNZPmNOpqas="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-backupdr-bom/0.23.0/google-cloud-backupdr-bom-0.23.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Zw0KgfmGenX/S6Iwj0Q23D/lRsmJrc7bBDqquNExrjA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bare-metal-solution-bom/0.64.0/google-cloud-bare-metal-solution-bom-0.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-DaXX+jjcCATMafLQpOQCBwIhoCYkCTuxLPJx968gefY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-batch-bom/0.64.0/google-cloud-batch-bom-0.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-o3sHT7oFcQ4nOPNbFKkVrwo0Ec1VddIEdqzLUMlBfFk="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-beyondcorp-appconnections-bom/0.62.0/google-cloud-beyondcorp-appconnections-bom-0.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-2GwPcVq1TblmWWzk8D3TgLVM8pceYVkgHqzC8yWjkT8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-beyondcorp-appconnectors-bom/0.62.0/google-cloud-beyondcorp-appconnectors-bom-0.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-06BGr0KT4OpGSSsb1o5XpShvjvG3z9+zeetgRnu03E4="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-beyondcorp-appgateways-bom/0.62.0/google-cloud-beyondcorp-appgateways-bom-0.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-zvF5jsupVisZMCYcji8SVCH5pFRrvG8av453dDTMkBU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-beyondcorp-clientconnectorservices-bom/0.62.0/google-cloud-beyondcorp-clientconnectorservices-bom-0.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-fv6dIbDT6iOclfUKLq1BmbDxRuUwCBv4zYs09jYYQ30="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-beyondcorp-clientgateways-bom/0.62.0/google-cloud-beyondcorp-clientgateways-bom-0.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-RIe7V43qjk0y0czB9Nh23oRTo9smCILWxMdk7E4sW90="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-biglake-bom/0.52.0/google-cloud-biglake-bom-0.52.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-1e1lZ62r48v8TWLzszYXcizP9E+XT6zDRKzFJIPmlyU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bigquery-data-exchange-bom/2.59.0/google-cloud-bigquery-data-exchange-bom-2.59.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-WWSqc+lCghUFqPOreU7jWpNMhG7xb6bTXa0dG/YJbE8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bigqueryconnection-bom/2.66.0/google-cloud-bigqueryconnection-bom-2.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-cc049A67CvNG3GmLCT9Trh8p2ql52Tk5dOMn41ZhnUc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bigquerydatapolicy-bom/0.61.0/google-cloud-bigquerydatapolicy-bom-0.61.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-GAss6UDjQBQxIyi8X6jdx8hAIzKkjh9l9/BDQeK6a8k="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bigquerydatatransfer-bom/2.64.0/google-cloud-bigquerydatatransfer-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-iF3qF90eRXDfSjPk/xZieeterPhDJb1q8R7BmQoSV88="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bigquerymigration-bom/0.67.0/google-cloud-bigquerymigration-bom-0.67.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ARmiVj4fMOY1IIyzRdOCI4wfr39Zv8AMhXFFkwQp99k="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bigqueryreservation-bom/2.65.0/google-cloud-bigqueryreservation-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-C6eez56a9R/EopJhog24hr8U0BMucle4vxM8a0ZXnDI="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bigquerystorage-bom/3.15.0/google-cloud-bigquerystorage-bom-3.15.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AUcUmE4iKypAQFGlXKFDuzCVHZUSECkUmpvq0Y8thMI="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bigtable-bom/2.60.0/google-cloud-bigtable-bom-2.60.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-nxKr5+/427mfuPYMh0xcYuqEzbfD0vqPGYfmORyTmQ8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-billing-bom/2.64.0/google-cloud-billing-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-5+WQLmTles6+9/6RtiRrJtg5dg5TzmivcCI+lJHSV5Q="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-billingbudgets-bom/2.64.0/google-cloud-billingbudgets-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-oL2wNFgxOkRi+/Ss+EOiW1W35BfAQsRUFO+aNngmf20="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-binary-authorization-bom/1.63.0/google-cloud-binary-authorization-bom-1.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-nVHiz4AjdKpLPUKXydDywHs/LLMtG27VRQ/yf64/mlI="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-bom/0.243.0/google-cloud-bom-0.243.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-jEodLGgdAOUvgAa9Irn812Gu0cN/sPl28VW/xXhdZP8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-build-bom/3.66.0/google-cloud-build-bom-3.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-MDi7GfMiu7mitH1jcZszqRT9/69+XwbiATh/rP4YyXU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-certificate-manager-bom/0.67.0/google-cloud-certificate-manager-bom-0.67.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-X4tGiKN26F9JiUVlGar8rvnkjn1w9ky2xfywF0L5rlc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-channel-bom/3.68.0/google-cloud-channel-bom-3.68.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-BwW4vsYD1yCzFl36Kp6oyD5aBEwYkMPeYlU1e4UDtH0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-chat-bom/0.28.0/google-cloud-chat-bom-0.28.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-g+iVzcek/SIpDo+3cnUzhjzlCfyDaLsKHgrjLxr/46Q="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-chronicle-bom/0.2.0/google-cloud-chronicle-bom-0.2.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-VmNs+EwdJ3OgUqVm/KXJZlS66h0h8sLAuUAbB7XnXxk="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-cloudcommerceconsumerprocurement-bom/0.62.0/google-cloud-cloudcommerceconsumerprocurement-bom-0.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-EWOu4JUOqeVSABcgyrHAxfOkOTAMUr53qT4aHtaxwr0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-cloudcontrolspartner-bom/0.28.0/google-cloud-cloudcontrolspartner-bom-0.28.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-+U+iTuvFWpj0DYy2ULMrB5ZU7upcxz+Dz5+oMQPcgm0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-cloudquotas-bom/0.32.0/google-cloud-cloudquotas-bom-0.32.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-qFLmKvRTreXII1+yYPhVQu3EKwBFsLSI2L9ppKGs+pA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-cloudsupport-bom/0.48.0/google-cloud-cloudsupport-bom-0.48.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-4l0259DVY7Z0QqN/5Ta8x+iLlCMe/0KKN8gIwRa/hz0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-compute-bom/1.74.0/google-cloud-compute-bom-1.74.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-lGFxwWdKKQ6+GWq9Jmh0Ljvr5I4zuJ/xoF4xeDK3PGY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-confidentialcomputing-bom/0.50.0/google-cloud-confidentialcomputing-bom-0.50.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-c2acB3bleU3tSuXfQN7kDcCQXwrMiFwuLoiqkGrjcfM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-connectgateway-bom/0.16.0/google-cloud-connectgateway-bom-0.16.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-20TRKq2XRPjhOlFWrJ4FApsWo+pl+iRtvXEheZpK0q0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-contact-center-insights-bom/2.64.0/google-cloud-contact-center-insights-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Lnn3RdTwdBaMUOzxj7bSOuE6YttJI1NFOxs2evggn/A="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-container-bom/2.67.0/google-cloud-container-bom-2.67.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-wWuc9yK8aSvqWMzPqHdpxlLHg8dlaZ0fPQGWJzG8Qpo="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-containeranalysis-bom/2.65.0/google-cloud-containeranalysis-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-/UZ3BnogDPts2RtTkW6KhlE4nhQYI9qdMJmme5eIXqY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-contentwarehouse-bom/0.60.0/google-cloud-contentwarehouse-bom-0.60.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Z0FfmK7+xltpMAnAAMJ6+oQpL619E+pDXHlJ814vJ2Q="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-core-bom/2.57.0/google-cloud-core-bom-2.57.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-WMoQt0MgT6kLCo57V0eVTTnuVNQp98lGzhbBERhZ9Gg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-data-fusion-bom/1.64.0/google-cloud-data-fusion-bom-1.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-LH9yoALk8Z4l16CHNOxVRbiMdDvO9hFRVQH42hZAdqA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-datacatalog-bom/1.70.0/google-cloud-datacatalog-bom-1.70.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-/XIfNTg7oLr15S5nlA8TeTwHk6Rs5f/uJT5SrxSiirM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-dataflow-bom/0.68.0/google-cloud-dataflow-bom-0.68.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-liI26mYrcnre30YJhi1mULcQCPSKQQZ6v3HcH/uALFE="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-dataform-bom/0.63.0/google-cloud-dataform-bom-0.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-f4PkPSz/+yAORcrFrV2bUUvJVcweMOsN3MMqfHmVBhQ="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-datalabeling-bom/0.184.0/google-cloud-datalabeling-bom-0.184.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-dApww2w7YBUMLY5Z4vc+lCjyQZMVY6D92NXTb2CR3dg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-datalineage-bom/0.56.0/google-cloud-datalineage-bom-0.56.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Yovz+AUbpzVz0KKP8ZreH4u5z7PXVaQt2bkmD7C7c4s="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-dataplex-bom/1.62.0/google-cloud-dataplex-bom-1.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-JHdnkf0u9YcFA228vYC5l43hZIe/ZUgA2WUWmB5cwBg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-dataproc-bom/4.61.0/google-cloud-dataproc-bom-4.61.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-5dlrbnIEmV+Dh77zSYMTL3WMXBVqZ5UxOCU6kKAS0co="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-dataproc-metastore-bom/2.65.0/google-cloud-dataproc-metastore-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-afX6fXzmGREgzfbBUjeyeqD8pWf6AM1MN3/hqTLHLUM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-datastore-bom/2.29.1/google-cloud-datastore-bom-2.29.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-f/r4xbq6jpx5t1a1t9sqMmgyAqzrr3e/+awwBVt2US0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-datastream-bom/1.63.0/google-cloud-datastream-bom-1.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-k4JCMHCf0IPxKBemexYzwBK4W8bOnhueYaUor/zUwNw="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-deploy-bom/1.62.0/google-cloud-deploy-bom-1.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-z+V5LGgypyKjIXFsY4ZmlLhj2Xr56qlYGgBfU1sLkyU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-developerconnect-bom/0.21.0/google-cloud-developerconnect-bom-0.21.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-noLdVH1XsegXTCGAFwNf2FcUpPJ3SYvOeqWjVE3KgZo="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-devicestreaming-bom/0.4.0/google-cloud-devicestreaming-bom-0.4.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-big13kEB7vlQ6ODke7tCDTbO72ZFcj+Y40wJcs5B2+s="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-dialogflow-bom/4.70.0/google-cloud-dialogflow-bom-4.70.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ReRWdg2eooJamoLI6S2Ku0C39UsFtPzI9KeYYYmE7IY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-dialogflow-cx-bom/0.75.0/google-cloud-dialogflow-cx-bom-0.75.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-1XucIDDCJ9XEX4oae6OgIvbXKvTC/tiWbUq5qas92Yk="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-discoveryengine-bom/0.60.0/google-cloud-discoveryengine-bom-0.60.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-iopxDqRbBgzGOp+DqKTXsT1HrcrObDp9cltSVdhJ87A="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-distributedcloudedge-bom/0.61.0/google-cloud-distributedcloudedge-bom-0.61.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-T82M6PImMZnvb1B2e1yla3d4oIuARrc8KwmpQs3nqI8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-dlp-bom/3.68.0/google-cloud-dlp-bom-3.68.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-WvJrKb4Oe2g0O8rPgLGQAwJ7mD8nfKvSzs2J31AdJzg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-dms-bom/2.63.0/google-cloud-dms-bom-2.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-+ta7ShaDFCqACkH/Qv0KgILmHxg0a6vIRN8HvMS4z3E="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-document-ai-bom/2.68.0/google-cloud-document-ai-bom-2.68.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-plWsVOTPLpPdZcsMAG57W2bL54ayXIvmBg84X7+jqTY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-domains-bom/1.61.0/google-cloud-domains-bom-1.61.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-9XJmhs81V8zg6r0l05XqEauhw43CBz7hdgiIKSxROYE="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-edgenetwork-bom/0.32.0/google-cloud-edgenetwork-bom-0.32.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AjOcHc2KEOzcVFvYLPUXHqlDlnHfkI/RHjVtmSBBBcg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-enterpriseknowledgegraph-bom/0.60.0/google-cloud-enterpriseknowledgegraph-bom-0.60.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-dYKt+07tuFtljG8SMptIdqB6kaPYYjEUQaaNvU3SUW0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-errorreporting-bom/0.185.0-beta/google-cloud-errorreporting-bom-0.185.0-beta.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-D7aAYG8d6N1q6/mcIV3G7PjPwvb4o6yqXACETHpy/10="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-essential-contacts-bom/2.64.0/google-cloud-essential-contacts-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-MH/LDtYCs10N8WT98goM9mAr5YfZ4xsn36EDx8SRurQ="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-eventarc-bom/1.64.0/google-cloud-eventarc-bom-1.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-qnm3b1vBuHgrBviZqGe+OG0nigfqU7XiyHNm/HVC6QU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-eventarc-publishing-bom/0.64.0/google-cloud-eventarc-publishing-bom-0.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-WwLdN7jNnTEtCvwFq2Jnakr5X/VZwMDexs2wmQjBuQc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-filestore-bom/1.65.0/google-cloud-filestore-bom-1.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-B/uEmofmQ5HZZzvFhbmHBk9Sx36QjbH1El5WL6IvlSE="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-financialservices-bom/0.5.0/google-cloud-financialservices-bom-0.5.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-wVCf9kOHmXhj/9O8srCzJIVEPv054rX2E9cbAvM6Ixs="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-firestore-bom/3.31.6/google-cloud-firestore-bom-3.31.6.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-cXzVXCjOZrecqhZ2xegs4kOJmirkwn0LHdayedQ3BDM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-functions-bom/2.66.0/google-cloud-functions-bom-2.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-eRc51G8JLtbKmcOdkERhivikpwCGDfcQCMfe6ZGV8X8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-gdchardwaremanagement-bom/0.19.0/google-cloud-gdchardwaremanagement-bom-0.19.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-fWGW/R0bwH64vgaz+KV1oiaxBRX1ib4p7at5mId4VaE="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-gke-backup-bom/0.63.0/google-cloud-gke-backup-bom-0.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-csNwtZxn8aFpJM1C49TEeSaSk6nVrLvAnmxbVCo012g="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-gke-connect-gateway-bom/0.65.0/google-cloud-gke-connect-gateway-bom-0.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-lcGfuvdBdj0FAOzGC69kuzvdBbjbmIAoqMR5de2JcaM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-gke-multi-cloud-bom/0.63.0/google-cloud-gke-multi-cloud-bom-0.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-HWWqlrJF1F5z++U+WVwne/Kkgo0Lm5eq8tgNdkpVQeA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-gkehub-bom/1.64.0/google-cloud-gkehub-bom-1.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-jvlMwyan0t7lqW0tLV3709SzmySL8C276E5/+QGoOyY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-gsuite-addons-bom/2.64.0/google-cloud-gsuite-addons-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-0QkBXm1TXYsgs5KKNUh6k5zLbJQmQAi6lIndAKLyYIM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-iamcredentials-bom/2.64.0/google-cloud-iamcredentials-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-HCJM7AkRBSNJMSDAQcf50UUvt5axbpj3Us5Xsqh5lMw="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-iap-bom/0.20.0/google-cloud-iap-bom-0.20.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-FdlWfY8g9rvRyXakQMHXXWZrqoqDTrR+zAePsoi3UVc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-ids-bom/1.63.0/google-cloud-ids-bom-1.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-vVxzlq+JHhaLX/tTVmFKxnNf0uW1glQE7FL6ahqEjpM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-infra-manager-bom/0.41.0/google-cloud-infra-manager-bom-0.41.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Sng4kao6zlMOmgs2kdCooSVZdVSvNaC6P1RQW8OFSAQ="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-iot-bom/2.64.0/google-cloud-iot-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-y51DAYQclOa2U0RDrsr/BvntEyXw1Ourg9BHLsQfy7o="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-kms-bom/2.67.0/google-cloud-kms-bom-2.67.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-VNfrqHNtKUV/gVxGvVrir+JxujDNld1Yz+KtVKCe4mA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-kmsinventory-bom/0.53.0/google-cloud-kmsinventory-bom-0.53.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-aUR5hBTPBFQLsbE5/SXEVvdHNRE6UxjuAUonop0hpfc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-language-bom/2.65.0/google-cloud-language-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-EZULh6/XGArUR2SBNWmcVxchPuaUUS+i3qN9BW+IUk8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-life-sciences-bom/0.66.0/google-cloud-life-sciences-bom-0.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-VczvAxt1+LA4Vjpx/TNE6qHutRRLARd5GrTmC6Be4Y0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-live-stream-bom/0.66.0/google-cloud-live-stream-bom-0.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-VcwwPSplsztMK0i4Y/06WDCMuZtnxdim2bCVG7P2NUE="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-logging-bom/3.22.5/google-cloud-logging-bom-3.22.5.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-HayZAWVSJkjphZ48UnKiliLjkWTmB7o/0AqUughDqZU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-lustre-bom/0.4.0/google-cloud-lustre-bom-0.4.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-IluEng8fhpM5w97EYf883po94BeMPEJ3fS7sAAoV5Cw="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-managed-identities-bom/1.62.0/google-cloud-managed-identities-bom-1.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-y6lSBhnXZb3DDJQZdkS94Y5nDmvZkte8Br1g+2LAkAY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-managedkafka-bom/0.20.0/google-cloud-managedkafka-bom-0.20.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-OAd+H+xLzUk7rjO1EdVZzEgFEaAzjXtTDHeLljwqnfA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-mediatranslation-bom/0.70.0/google-cloud-mediatranslation-bom-0.70.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-52kQZySTip9TVOjeS1E1TKfa8JF6kJDe3HiZmH1muyk="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-meet-bom/0.31.0/google-cloud-meet-bom-0.31.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-17Ft2ngZKSVdgHYZ6dd8d+z3u/rIHqaiS9UFWo3hfVY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-memcache-bom/2.64.0/google-cloud-memcache-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-mJ+uPzbp4B9vf0BCW32dVQbu7dSj8p0sjuTJqn7MeqA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-migrationcenter-bom/0.46.0/google-cloud-migrationcenter-bom-0.46.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-IYsApbwWK9mJ92AWC8rPvY7wEKkXZkE3tsoI1U51O5o="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-modelarmor-bom/0.5.0/google-cloud-modelarmor-bom-0.5.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-LQ18C6Hpyb4TuQQlJZA1hzE602J55XG3cGf6+ukcrTc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-monitoring-bom/3.65.0/google-cloud-monitoring-bom-3.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-okbNVjaF8f3lvHD9DXW3YEdsgnoxVk6sWekSVKLCau8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-monitoring-dashboard-bom/2.66.0/google-cloud-monitoring-dashboard-bom-2.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-3WSyQ9nHUe/1kyk8AdQslUtqFDIEiyHEPDwGlgsm6g4="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-monitoring-metricsscope-bom/0.58.0/google-cloud-monitoring-metricsscope-bom-0.58.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-HyFDkfowWkn4ZZshe8DeqO7BR9GWjULFwZlRQUNW9nw="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-netapp-bom/0.43.0/google-cloud-netapp-bom-0.43.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-nK4sHT8GJuSDRux2tpBgW9hlpBUE048ZYoGCHDmzKeA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-network-management-bom/1.65.0/google-cloud-network-management-bom-1.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-qvPjwG4B6hXA17Zp8cp4iY1gfkkfvIzkhi5lEawVn04="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-network-security-bom/0.67.0/google-cloud-network-security-bom-0.67.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ZZlRppE0gxGrRMv1VuXfB3DRyTbzAaEtMXOz+j10iXA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-networkconnectivity-bom/1.63.0/google-cloud-networkconnectivity-bom-1.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-3ZXhaFgnZhC6H3WhJzP07oLLkH4Ly3E9pCPdFTYpLzM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-networkservices-bom/0.20.0/google-cloud-networkservices-bom-0.20.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-kE4LKUQaM9ORQJ2ADPUcCPHifkdwqFzQDD7TgbkeeBc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-notebooks-bom/1.62.0/google-cloud-notebooks-bom-1.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-z5XxIk8Q6p9jBK8bwXzQr0c+8+ZJzQ6f1PAfyvunDnE="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-optimization-bom/1.62.0/google-cloud-optimization-bom-1.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AP3ICQSv3IKRraS1xVQwxueGnMAEBxQZK+mF5K4tLGg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-oracledatabase-bom/0.13.0/google-cloud-oracledatabase-bom-0.13.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-x6GrSywZ4TJK4WPh6ymMa78ZKMjirDmH6BkfUy428xw="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-orchestration-airflow-bom/1.64.0/google-cloud-orchestration-airflow-bom-1.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-6V366M0w6J+56bNBSoa0NCgGCRI9rQlVD1QLNXSaiMk="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-orgpolicy-bom/2.64.0/google-cloud-orgpolicy-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-mKwfeYP1eYzHSyBkyEaXz9HrOieQ0ZQ6NkUHm/eGoik="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-os-config-bom/2.66.0/google-cloud-os-config-bom-2.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-3Zj990O0poi0f+OiZRrZI4e59XS9W/0V/o1sn/7BdqQ="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-os-login-bom/2.63.0/google-cloud-os-login-bom-2.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-HCscoim53ApiUEiD87ua+XpwXWyXGmKhtsYY36eoT64="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-parallelstore-bom/0.27.0/google-cloud-parallelstore-bom-0.27.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-fcExW9V8hhi3cbTGVxpPP0DkmwnQjo3Dof1C84f8TTw="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-parametermanager-bom/0.8.0/google-cloud-parametermanager-bom-0.8.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-1ciVGwLoi+BqcIqTCCwvy59dHHdxiAvo8BzJLST8kHU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-phishingprotection-bom/0.95.0/google-cloud-phishingprotection-bom-0.95.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-wo6rTSDWD3AFERvxF91/TfDgknEAOFxTPO7C/ESSi5s="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-policy-troubleshooter-bom/1.63.0/google-cloud-policy-troubleshooter-bom-1.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AsO3L407oTJIH8fFeYkJje/NFetABf/E7UefhSiS9Qk="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-policysimulator-bom/0.43.0/google-cloud-policysimulator-bom-0.43.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Pi1ez/LEcrjLEkvujiH5lDQM9lkKca3Fpi9sNmfBCow="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-pom-parent/1.58.0/google-cloud-pom-parent-1.58.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-KUoMRRu5+OeboHp6mTwJMl+TltWHmECu0rorOhC3eBk="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-private-catalog-bom/0.66.0/google-cloud-private-catalog-bom-0.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-qONC5zWMXggXDOpO/buOHjVsOGcA3t7f5DapGmHs06E="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-privilegedaccessmanager-bom/0.18.0/google-cloud-privilegedaccessmanager-bom-0.18.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-9VDpLGL0ZW7ewBgKjHFYxpLsW8fCV5HSAsycWQ/qQGo="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-profiler-bom/2.64.0/google-cloud-profiler-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-wkcQv4VtboEsJmhvzDDpx8u+RDYTwxshE3s6dflZKjk="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-publicca-bom/0.61.0/google-cloud-publicca-bom-0.61.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-yMm0oGpoHIp33pAtMo7lXcteFSOCn8r6iL1GwEuvU0s="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-pubsub-bom/1.140.1/google-cloud-pubsub-bom-1.140.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Eu9m5j9rU20m2kjnD8PH60a9rwFS9KsQJaxRQ/TWFn4="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-pubsublite-bom/1.15.9/google-cloud-pubsublite-bom-1.15.9.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ODfQfSuVUojLfQZO+LcpDaJcGKBB6qSxfL3NE1Mn5lM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-rapidmigrationassessment-bom/0.47.0/google-cloud-rapidmigrationassessment-bom-0.47.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-6MpKbttWevt2/I0D51F8yIDQMCRYbOb9UPxpP5DHZTU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-recaptchaenterprise-bom/3.61.0/google-cloud-recaptchaenterprise-bom-3.61.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ydFtTytVdiPFxH0dBZecOvbWsrW4sSIgqAJN+teZbWY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-recommendations-ai-bom/0.71.0/google-cloud-recommendations-ai-bom-0.71.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-/LRuxtvrNC7DsfTUKrnZfVWiHrVq2lAtpTCqPyUFliw="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-recommender-bom/2.66.0/google-cloud-recommender-bom-2.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-z9CjBXOBAutDvy9nKzSijyYPz6PevCu1Bk4wHYF5sFo="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-redis-bom/2.67.0/google-cloud-redis-bom-2.67.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-dJ6NBJGTaIIUrcrd7fB34vC3tabGYHLpFgtqNmfNIhQ="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-redis-cluster-bom/0.36.0/google-cloud-redis-cluster-bom-0.36.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Ycr3GQUVf9h3U0YyYs1a/iN11yFwGt7VFu+GkYtOtz0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-resourcemanager-bom/1.66.0/google-cloud-resourcemanager-bom-1.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-tUDxW+l8juibHTVsGSmagCryi+xlBAuywilyY4/EJPQ="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-retail-bom/2.66.0/google-cloud-retail-bom-2.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-RoY8KEQrF6gxlYRKXuyMCBqZ9oXpIVR4fwMgc/VnSSY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-run-bom/0.64.0/google-cloud-run-bom-0.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-6CM+X3PbhNcfWusY2OgOEKIs70GrTne5f9UgGbAyLI8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-scheduler-bom/2.64.0/google-cloud-scheduler-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-LmLuDbH7IesTMQr5a4LzpPfihC5XjBH+F4lLqLszTts="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-secretmanager-bom/2.64.0/google-cloud-secretmanager-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-6eGYt+pq0d2JuUQaOyp4EAHibBc+OHK/zqtCOnpzITU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-securesourcemanager-bom/0.34.0/google-cloud-securesourcemanager-bom-0.34.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-3DIYzpNSZYLEaaf5WohE55TypHJv11uYDQztGrryX9k="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-security-private-ca-bom/2.66.0/google-cloud-security-private-ca-bom-2.66.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-C36iVB7Zfux7DVb8RDIesh5RsYaNqXQmzEkVE3IYP2U="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-securitycenter-bom/2.72.0/google-cloud-securitycenter-bom-2.72.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-4dX9vHbd4tWLciDyYERSyHJ6YbNSTl0R/zYmbWfO5aE="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-securitycenter-settings-bom/0.67.0/google-cloud-securitycenter-settings-bom-0.67.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-3+ug88W0B3xAARSdWMADozZBOQPLoXhPrhCiyMqiHKg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-securitycentermanagement-bom/0.32.0/google-cloud-securitycentermanagement-bom-0.32.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-BHgu2X8UkmCRE2TALh3MbScmcflPK3xrz/ODaFQP5kA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-securityposture-bom/0.29.0/google-cloud-securityposture-bom-0.29.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-GR9eEkchtw8Otokb7/w3flG4ht4IYgv0LIApI9/48ng="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-service-control-bom/1.64.0/google-cloud-service-control-bom-1.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-+yWguGDrNi6lgFs99WoJt2MW7razlG4N/+RR86VUzns="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-service-management-bom/3.62.0/google-cloud-service-management-bom-3.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-4C3WmnFKP3UzGpXBtLRqYYBld0Y/cEnYzs9tlirKlLY="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-service-usage-bom/2.64.0/google-cloud-service-usage-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-RI1CyOTTVg1zO8BFfRrQlveTEWIg5qxcqz0sNO43b7Q="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-servicedirectory-bom/2.65.0/google-cloud-servicedirectory-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-1rEwGXWPQg/LABh9cX1Mch3wTVjaKk08q2Z+5gUf9sU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-servicehealth-bom/0.31.0/google-cloud-servicehealth-bom-0.31.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-pY/ltVI+bq5aohzjBsUeYDY/e4GE1NrskXj2HjnBzRs="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-shared-config/1.16.0/google-cloud-shared-config-1.16.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-nBi9WlH8rXe3c9anc7YxQUBY1zoXIQK3XV17Nh2ln7I="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-shell-bom/2.63.0/google-cloud-shell-bom-2.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-1NWsR7mzL0n1EeMF66WY4F5gUN8PR7s2qGw54BPCP9g="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-spanner-bom/6.95.1/google-cloud-spanner-bom-6.95.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-KJRbxfX9W6wHm3ElAqDW33FOfTlkPZLb2msC64plil4="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-speech-bom/4.59.0/google-cloud-speech-bom-4.59.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-QqF9dyq36LralfZ7L54wwO8W0vVfQGtldg5v1bSgD4A="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-storage-bom/2.53.0/google-cloud-storage-bom-2.53.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-s6q6fyGFJrEExR4LZ9TlVDs7z/q0d7fqj2p0JkvgUt8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-storage-transfer-bom/1.64.0/google-cloud-storage-transfer-bom-1.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Ch/oqfL50VBT00AKbXpyorXxGefef3l1A6XwPrADY6E="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-storagebatchoperations-bom/0.4.0/google-cloud-storagebatchoperations-bom-0.4.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-5Lf/6KikmTOEGi/hhn458iAVsfPBwjOSyMUEG2pA+0A="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-storageinsights-bom/0.49.0/google-cloud-storageinsights-bom-0.49.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-hZ9ojy2VHiKiMg4Us8NeKrk+HHSGG30TclGgkFRJFt8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-talent-bom/2.65.0/google-cloud-talent-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-IA68yV0iw2SFeY1v6iHyu6tEWTjzmhOw6q3B84gCljU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-tasks-bom/2.64.0/google-cloud-tasks-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AweKhwLliNnF0nM7rsbNlh7dq/ZKkO2VJYrbeh4klyk="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-telcoautomation-bom/0.34.0/google-cloud-telcoautomation-bom-0.34.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-56Y64P5G7pjQSh169zKAWgeaZL2TVFo15TxvOfCvJCU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-texttospeech-bom/2.65.0/google-cloud-texttospeech-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-IrN6+K2N0aoVdV0XuDinu/sahj/abhrhMBHm5t5Myik="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-tpu-bom/2.65.0/google-cloud-tpu-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-5F1xKAw/6kwFC8B/Xbf7oAVSu0UyP9tPXOIsO1ILUE0="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-trace-bom/2.64.0/google-cloud-trace-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-xFWbcLgobx4Pvv32r2hu09F9IU41ahwzNPCrjVb5SAA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-translate-bom/2.64.0/google-cloud-translate-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-86/+owQ6eDvV6V568fGJWlhkOnC5H0yrPF1h6EhHA7w="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-valkey-bom/0.10.0/google-cloud-valkey-bom-0.10.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-d67buKT7UbMy6FAwujk0igKXHXyTHW0nRispygkwkRg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-vertexai-bom/1.24.0/google-cloud-vertexai-bom-1.24.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-+ejOdclu7v5Tf0PifJpbbLIrEIRyzTS3pelAjbSgr2I="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-video-intelligence-bom/2.63.0/google-cloud-video-intelligence-bom-2.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AsYL+YWzOTXlmDSEfOGQzu/tubzxaAYzW+2Z5+ELCN8="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-video-stitcher-bom/0.64.0/google-cloud-video-stitcher-bom-0.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-gtJauvd7OVUyeaLcol3vgZgU7Bur9GQLNO36MSfoYUM="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-video-transcoder-bom/1.63.0/google-cloud-video-transcoder-bom-1.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-q9FHiCbPfDT5tiTRrjeuXDgPTU1WgUXf7ZJ2ivcFulA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-vision-bom/3.62.0/google-cloud-vision-bom-3.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-JOt0W+pOpxrKCxjHrGQOQY1FAmoQXWtIXjIPMuESSwc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-visionai-bom/0.21.0/google-cloud-visionai-bom-0.21.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-IAGPeUdggZl9Z+er3l2AcsoNcZ5q8VCPuqansyZhf4M="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-vmmigration-bom/1.64.0/google-cloud-vmmigration-bom-1.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-X5q0zU3Vx9mkNzEgSr/4QCqAbPJCVwezD8E5AZI/xsQ="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-vmwareengine-bom/0.58.0/google-cloud-vmwareengine-bom-0.58.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-PP16yqqlia7adMJiNtCRNBpKKBD6k0BQstLARjM1/VA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-vpcaccess-bom/2.65.0/google-cloud-vpcaccess-bom-2.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-D55bTR+es9D/kgjBAk816ImzHgPoY3bu4tpG5DDK8to="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-webrisk-bom/2.63.0/google-cloud-webrisk-bom-2.63.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-NhN9fkg+78C61JlIAuD2DVLriaVgbmPKpmvAvMRlPJI="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-websecurityscanner-bom/2.64.0/google-cloud-websecurityscanner-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-bJEjXfQkd5SKCpmiUj62dsTxA2OYauLcUEtNuBlz0XQ="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-workflow-executions-bom/2.64.0/google-cloud-workflow-executions-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-cGoxrl1nIbSK+P41zTjSYJppTjDt/n8D/cVUKE+kujg="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-workflows-bom/2.64.0/google-cloud-workflows-bom-2.64.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-QVCGVTwK6kCVdowtfr2OxQ0V3DF47ojOksbHEZ5z0FU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-workspaceevents-bom/0.28.0/google-cloud-workspaceevents-bom-0.28.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-PcwcuAPSbRaZytbVYaJCcFgOScFXYt749afxwSJM55A="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-cloud-workstations-bom/0.52.0/google-cloud-workstations-bom-0.52.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-GzMmNbIQ72wNpbQ6fciTDQkQEiD/0EeMCWsSWuSjhDA="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-iam-admin-bom/3.59.0/google-iam-admin-bom-3.59.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-WWSH2X9+KvsrYvnqVMJFmnJnY8H9ra/BcaB80KskwZc="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-iam-policy-bom/1.62.0/google-iam-policy-bom-1.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-SRtOwfkCML8/Emsde4QC1Vb8j5PdSLHwCAj84LMDkbU="
+    },
+    {
+      "mvn-path": "com/google/cloud/google-identity-accesscontextmanager-bom/1.65.0/google-identity-accesscontextmanager-bom-1.65.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-6LQHcvBB++qclpcQlBPpRghImDFCoASanirvgipny70="
+    },
+    {
+      "mvn-path": "com/google/cloud/libraries-bom-protobuf3/26.62.0/libraries-bom-protobuf3-26.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AlZ0UIY6EGJshovTwfaKg1mS+2hv2IJnI8CaSEOkDu0="
+    },
+    {
+      "mvn-path": "com/google/cloud/libraries-bom/26.62.0/libraries-bom-26.62.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-jeaCkoCqS6sFGMbGqeilWBzZ3cw9yHAUSXcFw4PFrpI="
+    },
+    {
+      "mvn-path": "com/google/cloud/native-image-shared-config/1.16.0/native-image-shared-config-1.16.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-oC9dmGuHE9zoAhed38jE3fhUhpEs2ygKmLKmB0KEbiY="
+    },
+    {
+      "mvn-path": "com/google/cloud/sdk-platform-java-config/3.49.0/sdk-platform-java-config-3.49.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-qKqm2rjJGaUU561Gn0GRUHkzAdqXdSybz7pPAra0rPA="
+    },
+    {
+      "mvn-path": "com/google/code/findbugs/annotations/3.0.1/annotations-3.0.1.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-a0f/Cm3gzhfL7cOrsIKMpbzjAJ1T6kezcj/wI8R0L3k="
+    },
+    {
+      "mvn-path": "com/google/code/findbugs/annotations/3.0.1/annotations-3.0.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ZJ7O25RHAs1e01ONC9ZRu+OGbPwQCPb7Jl3phtZ2ApI="
+    },
+    {
+      "mvn-path": "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-dmrSoHg/JoeWLIrXTO7MOKKLn3Ki0IXuQ4t4E+ko0Mc="
+    },
+    {
+      "mvn-path": "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-GYidvfGyVLJgGl7mRbgUepdGRIgil2hMeYr+XWPXjf4="
+    },
+    {
+      "mvn-path": "com/google/errorprone/error_prone_annotations/2.35.1/error_prone_annotations-2.35.1.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-A7Y/7jjjqG/aMRr1oDV+ZO6kSQmqtSUe0XgRknBQj/U="
+    },
+    {
+      "mvn-path": "com/google/errorprone/error_prone_annotations/2.35.1/error_prone_annotations-2.35.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-un1clTzvrQU6AlOiJ46g1u+aiW4ZKgMnzHiO9EJBeBc="
+    },
+    {
+      "mvn-path": "com/google/errorprone/error_prone_parent/2.35.1/error_prone_parent-2.35.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-vclIzC9eZtiTxFLrVEXgU1TS8PrejWxkUxDYJgEWu0k="
+    },
+    {
+      "mvn-path": "com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-io+Bz5s1nj9t+mkaHndphcBh7y8iPJssgHU+G0WOgGQ="
+    },
+    {
+      "mvn-path": "com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-GevG9L207bs9B7bumU+Ea1TvKVWCqbVjRxn/qfMdA7I="
+    },
+    {
+      "mvn-path": "com/google/guava/guava-bom/33.4.0-jre/guava-bom-33.4.0-jre.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-OuGXeIQNiENUgMjFC69z6qKi/A8hxzrgkX0A2mU8J1Y="
+    },
+    {
+      "mvn-path": "com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-+GmKtGypls6InBr8jKTyXrisawNNyJjUWDdCNgAWzAQ="
+    },
+    {
+      "mvn-path": "com/google/guava/guava-parent/33.3.1-jre/guava-parent-33.3.1-jre.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-VUQdsn6Iad/v4FMFm99Hi9x+lVhWQr85HwAjNF/VYoc="
+    },
+    {
+      "mvn-path": "com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-S/Dixa+ORSXJbo/eF6T3MH+X+EePEcTI41oOMpiuTpA="
+    },
+    {
+      "mvn-path": "com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-MTtn/BPrOwY07acVoSKZcfXem4GIvCgHYoFbg6J18ZM="
+    },
+    {
+      "mvn-path": "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-s3KgN9QjCqV/vv/e8w/WEj+cDC24XQrO0AyRuXTzP5k="
+    },
+    {
+      "mvn-path": "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-GNSx2yYVPU5VB5zh92ux/gXNuGLvmVSojLzE/zi4Z5s="
+    },
+    {
+      "mvn-path": "com/google/http-client/google-http-client-bom/1.47.0/google-http-client-bom-1.47.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-hy8h3uyOjEhdOLtm7csMUAh/pQ9r5tEriFbiSGzSZ1o="
+    },
+    {
+      "mvn-path": "com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-iCQVc0Z93KRP/U10qgTCu/0Rv3wX4MNCyUyd56cKfGQ="
+    },
+    {
+      "mvn-path": "com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-I7PQOeForYndEUaY5t1744P0osV3uId9gsc6ZRXnShc="
+    },
+    {
+      "mvn-path": "com/google/oauth-client/google-oauth-client-bom/1.39.0/google-oauth-client-bom-1.39.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-WS9mnnI73+MyyliL/pNEWufx0e5LffxY7s6kcQjD5F8="
+    },
+    {
+      "mvn-path": "com/google/protobuf/protobuf-bom/3.25.8/protobuf-bom-3.25.8.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-/IgVoVEXaDxkJ6Yjcb1wzwBF2imeXHjudf+HUrRibes="
+    },
+    {
+      "mvn-path": "com/google/re2j/re2j/1.2/re2j-1.2.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-6dxwX9TFcDRLVKcUay46gZzcJxopeT9KzBqTtWo4jlk="
+    },
+    {
+      "mvn-path": "com/google/re2j/re2j/1.2/re2j-1.2.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-eVlggzvZQ2cr9s9i1jPxpNPRHqeZIbslzgWDLn7TLCU="
+    },
+    {
+      "mvn-path": "com/googlecode/java-ipv6/java-ipv6/0.17/java-ipv6-0.17.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-N89xuvcHBBy0lINMVZrRK2MfXHdHyATsGVmLwODwEWI="
+    },
+    {
+      "mvn-path": "com/googlecode/java-ipv6/java-ipv6/0.17/java-ipv6-0.17.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-NatW+KRoqIwJ1N2xH1WFjsHr5qf76NwX+eRFahMKNC0="
+    },
+    {
+      "mvn-path": "com/hubspot/algebra-parent/1.5/algebra-parent-1.5.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-SQwTHnmc1hDaZ06c2syM222wSNFhvKovHjX/HzEO000="
+    },
+    {
+      "mvn-path": "com/hubspot/algebra/1.5/algebra-1.5.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-nCN2+OL+NsymkgeYWdmHk5iDJky7abRW/MV+CqYXWTg="
+    },
+    {
+      "mvn-path": "com/hubspot/algebra/1.5/algebra-1.5.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-QiGLDfW10Lo5PR5o+P5RpDbr7jziUONTFtJNGKXb7iM="
+    },
+    {
+      "mvn-path": "com/hubspot/basepom/25.6/basepom-25.6.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-DkKPTAYiehdfD1TM/NzZmSSgQJg8/0yA0qFdIAd1CJU="
+    },
+    {
+      "mvn-path": "com/hubspot/basepom/59.11/basepom-59.11.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ElaPji5koGz3voPrWgkC+nygvXrQG+9Ry4R3xFyTudI="
+    },
+    {
+      "mvn-path": "com/hubspot/basepom/59.9/basepom-59.9.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-LLhINItclqup0Q3w/wfISJGyz109lMjp0rwG2/J+VIU="
+    },
+    {
+      "mvn-path": "com/hubspot/basepom/65.1/basepom-65.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-eoOE6TiSyhaWSWs5YQxzcEsz10WwhzXkts0PYf32Y6A="
+    },
+    {
+      "mvn-path": "com/hubspot/immutables/hubspot-immutables/1.4/hubspot-immutables-1.4.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ZJmzykdfv8dO2X7KPB+OjM/13ich4Tlk/0mHr4B0x0U="
+    },
+    {
+      "mvn-path": "com/hubspot/immutables/hubspot-immutables/1.9/hubspot-immutables-1.9.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-kv0uYh6GvPKhYs+C0tWq3i+tPCx3JaBzHCWFWpewBFY="
+    },
+    {
+      "mvn-path": "com/hubspot/immutables/hubspot-style/1.4/hubspot-style-1.4.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-lo9No3iYyp+gIqUJsUhOdvDJEIVMAqnADKpq11qlWAw="
+    },
+    {
+      "mvn-path": "com/hubspot/immutables/hubspot-style/1.4/hubspot-style-1.4.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-3t97zaJdizkLMc/6yCtsFbtqCLS9k2P47sihGE6Lkwc="
+    },
+    {
+      "mvn-path": "com/hubspot/immutables/immutable-collection-encodings/1.4/immutable-collection-encodings-1.4.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-7BzBZXcYyyQbh6uLtuKevHGFTwFE8HSHA6gE9/ynm44="
+    },
+    {
+      "mvn-path": "com/hubspot/immutables/immutable-collection-encodings/1.4/immutable-collection-encodings-1.4.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AsJRDY1cuVWBb4YZecYQw4y5nbsqAqa/RTvPVIA3bBk="
+    },
+    {
+      "mvn-path": "com/hubspot/immutables/immutables-exceptions/1.9/immutables-exceptions-1.9.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-b16gP7rxo4UgNPJeb/VVSZlbCtGroZxWnS+SXY37iZI="
+    },
+    {
+      "mvn-path": "com/hubspot/immutables/immutables-exceptions/1.9/immutables-exceptions-1.9.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-mD/diFKHcQ7EExEOq/O2+7Mllxn53ipDO2yNXsxXX4E="
+    },
+    {
+      "mvn-path": "com/hubspot/jinjava/jinjava/2.8.5/jinjava-2.8.5.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-8aNPKOo2dRG+esvzBiNmwu9GjsOEpSO02PlFJedADxo="
+    },
+    {
+      "mvn-path": "com/hubspot/jinjava/jinjava/2.8.5/jinjava-2.8.5.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-3Btuk59FQ2Q5eSE94sckVWqR5rfsXPdW0rZxuXHyo34="
+    },
+    {
+      "mvn-path": "com/nextjournal/beholder/1.0.2/beholder-1.0.2.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-iQOMTbidIDu1sSpfsa2qkpXgWirEsk+u2ZbJNOqJ0Xo="
+    },
+    {
+      "mvn-path": "com/nextjournal/beholder/1.0.2/beholder-1.0.2.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-LRJkSGdQPfLoeGjLwU3deFKoaum2dW/QJ46lCK0d4u4="
+    },
+    {
+      "mvn-path": "commons-net/commons-net/3.9.0/commons-net-3.9.0.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-48FWb4IbhEiTCM2TP1fowA3YcU3Ja4mL74RDhlENNGE="
+    },
+    {
+      "mvn-path": "commons-net/commons-net/3.9.0/commons-net-3.9.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-kxtVzJY4FiDqTKGeVjOQsErOQqLbV3o/yqtcEDZOYVw="
+    },
+    {
+      "mvn-path": "expound/expound/0.9.0/expound-0.9.0.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-1qNyYJkY4DUb+mqL1pPRi8GZ6Lp6r67BHola+uAY+Vw="
+    },
+    {
+      "mvn-path": "expound/expound/0.9.0/expound-0.9.0.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-kJSODD3MvE8aCvaABWue2JizAcvtLd4/9CR5eWmXxdk="
+    },
+    {
+      "mvn-path": "fipp/fipp/0.6.26/fipp-0.6.26.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-98tpbM5Vr9dMg41UQUGcfl9tSRrxhajlY9+nl5aFcoM="
+    },
+    {
+      "mvn-path": "fipp/fipp/0.6.26/fipp-0.6.26.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-p+xjV7gTIRMv0HwvV+/rAhFEFVlDY9g6FDE6GU9fVTU="
+    },
+    {
+      "mvn-path": "hawk/hawk/0.2.11/hawk-0.2.11.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-6UPy8MSHxsWmsg5wzpHdXzHkBIlXCRe7oT/OpzyaekM="
+    },
+    {
+      "mvn-path": "hawk/hawk/0.2.11/hawk-0.2.11.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-q4PzoWHUY53W2TZWihPpw+qXB4QWWVnS1iW3WlvIxFg="
+    },
+    {
+      "mvn-path": "io/grpc/grpc-bom/1.71.0/grpc-bom-1.71.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-2Oprzw2p5GasZTTo1weVTqbIdQBNVAuZlJ64azoxJVs="
+    },
+    {
+      "mvn-path": "io/methvin/directory-watcher/0.17.3/directory-watcher-0.17.3.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-BSPdOKOTpjt15DIP9SMDSgrDzqaX9hUaesiok8MiUx4="
+    },
+    {
+      "mvn-path": "io/methvin/directory-watcher/0.17.3/directory-watcher-0.17.3.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Y/C4zR1No0m2Dfk4kdHgDF0/0sm9M9jlvu0HWijNiFQ="
+    },
+    {
+      "mvn-path": "io/netty/netty-bom/4.1.124.Final/netty-bom-4.1.124.Final.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-JjYm03b6G+14HpVMgeDbM9+quHZZ07WhMnoSfL8qYac="
+    },
+    {
+      "mvn-path": "io/netty/netty-bom/4.2.17.Final/netty-bom-4.2.17.Final.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-CVGqNb3L9tvIevdaZ+mvQ8AWh+1XH3fC6RlUF8Ov6Wk="
+    },
+    {
+      "mvn-path": "lambdaisland/clj-diff/1.4.78/clj-diff-1.4.78.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-oovG5LKVI8wppHLlfm6rlYD6DQNorXvliypH6JGhRZw="
+    },
+    {
+      "mvn-path": "lambdaisland/clj-diff/1.4.78/clj-diff-1.4.78.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-2QZ6mFjx7+UGI232PUr3CzsQenqd+xcRsbqEpxs32w0="
+    },
+    {
+      "mvn-path": "lambdaisland/deep-diff2/2.11.216/deep-diff2-2.11.216.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-U2zJZmPIO66EtkgwwfyY41uRyu2DRmXH0ogNfluw5Rg="
+    },
+    {
+      "mvn-path": "lambdaisland/deep-diff2/2.11.216/deep-diff2-2.11.216.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-ok3nYS+8XCcCTPJIkqaO1SQH6v2ENwK2GZJdH0c4D20="
+    },
+    {
+      "mvn-path": "lambdaisland/kaocha/1.91.1392/kaocha-1.91.1392.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-W7EV1MqxeIVqyTyt6lV9vpZrLRc+TWQKnmNfiPoieug="
+    },
+    {
+      "mvn-path": "lambdaisland/kaocha/1.91.1392/kaocha-1.91.1392.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-p6+0cuuFYlJU5YlhGIbnuHt1d6yOZXx/FhwAM6wCyzg="
+    },
+    {
+      "mvn-path": "lambdaisland/tools.namespace/0.3.256/tools.namespace-0.3.256.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-jt141ljkjv97etTTE995zZnqiZfoFnyt0g2hwmuOU8M="
+    },
+    {
+      "mvn-path": "lambdaisland/tools.namespace/0.3.256/tools.namespace-0.3.256.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-n+46BXjy57A8898EXgyplEyyqf/S5qocf140ZbglV64="
+    },
+    {
+      "mvn-path": "meta-merge/meta-merge/1.0.0/meta-merge-1.0.0.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-1/7i4+PXBuDlRWLnKqNxIQjXAYahLLwJDhBoBYLrAsc="
+    },
+    {
+      "mvn-path": "meta-merge/meta-merge/1.0.0/meta-merge-1.0.0.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-sAogZY/OzCvRNBAx85T1LWjFP7SAxEVBNMyqwgTqWTE="
+    },
+    {
+      "mvn-path": "mvxcvi/arrangement/2.1.0/arrangement-2.1.0.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-83JROF0iDfiVHmjVJVq7UZetvL2PxrPT/KhyojOfOcg="
+    },
+    {
+      "mvn-path": "mvxcvi/arrangement/2.1.0/arrangement-2.1.0.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-fWiMhmYYFAo78Am00FcK7acJA0h7dlH7VNBHf5TT2Is="
+    },
+    {
+      "mvn-path": "net/incongru/watchservice/barbary-watchservice/1.0/barbary-watchservice-1.0.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-VMbKvYIJPIUV9uFOQ9lL/n6fx5XRV4nzlDoUGNgmOrU="
+    },
+    {
+      "mvn-path": "net/incongru/watchservice/barbary-watchservice/1.0/barbary-watchservice-1.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-k7OxHaltUXiIDfjFBT8Yz8eByv8Nnd9LPGRyRKnRws8="
+    },
+    {
+      "mvn-path": "net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-kagUrE9A1g3ukdhC4aith0xiGXmEQD0OPDDTnlXPU7M="
+    },
+    {
+      "mvn-path": "net/java/dev/jna/jna/5.12.1/jna-5.12.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Zf8lhJuthZVUtQMXeS9Wia20UprkAx6aUkYxnLK4U1Y="
+    },
+    {
+      "mvn-path": "org/apache/apache/27/apache-27.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-srD8aeIqZQw4kvHDZtdwdvKVdcZzjfTHpwpEhESEzfk="
+    },
+    {
+      "mvn-path": "org/apache/apache/30/apache-30.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Y91KOTqcDfyzFO/oOHGkHSQ7yNIAy8fy0ZfzDaeCOdg="
+    },
+    {
+      "mvn-path": "org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-e5a/PuaJSau1vEZVWawnDgVRWW+jRSP934kOxBjd4Tw="
+    },
+    {
+      "mvn-path": "org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-EQQ4hjutN8KPkGv4cBbjjHqMdYujIeCdEdxaI2Oo554="
+    },
+    {
+      "mvn-path": "org/apache/commons/commons-parent/54/commons-parent-54.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AA2Bh5UrIjcC/eKW33mVY/Nd6CznKttOe/FXNCN4++M="
+    },
+    {
+      "mvn-path": "org/apache/commons/commons-parent/64/commons-parent-64.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-bxljiZToNXtO1zRpb5kgV++q+hI1ZzmYEzKZeY4szds="
+    },
+    {
       "mvn-path": "org/babashka/cli/0.12.92/cli-0.12.92.jar",
       "mvn-repo": "https://repo.clojars.org/",
       "hash": "sha256-N2oWLrk3DeYHrF9gHGADjF+GDAlcZe1269xZZyA5Dps="
@@ -31,6 +1571,61 @@
       "mvn-path": "org/babashka/cli/0.12.92/cli-0.12.92.pom",
       "mvn-repo": "https://repo.clojars.org/",
       "hash": "sha256-e4CxKbjzUoJHbXzg5aWPM0Wq5LllNFdQSiDxSVnVKew="
+    },
+    {
+      "mvn-path": "org/basepom/basepom-foundation/25/basepom-foundation-25.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-AJ3H7tpyr94RWsjVi+e2xPdffjeWtJGog7BM15cZ+XI="
+    },
+    {
+      "mvn-path": "org/basepom/basepom-foundation/59/basepom-foundation-59.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-+LVS1hD6sZaE5ctsFYd6CoZZ+x0vCQXFE/T+rcwRccs="
+    },
+    {
+      "mvn-path": "org/basepom/basepom-foundation/65/basepom-foundation-65.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-PyFTMIYQk2tAUnXHJLs01mX9APegb9Pu7jvBf8Z7Wj4="
+    },
+    {
+      "mvn-path": "org/basepom/basepom-minimal/25/basepom-minimal-25.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-VWebEWFNA1tJ8iczW4/+wBTzNDI3AEFRJnVSfAdxn9g="
+    },
+    {
+      "mvn-path": "org/basepom/basepom-minimal/59/basepom-minimal-59.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-ui/EBC83szFgNOplE5m9P+Ikgga4bECrVRJ9u3u4Hsk="
+    },
+    {
+      "mvn-path": "org/basepom/basepom-minimal/65/basepom-minimal-65.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-YvAtLzUGw4sGwhQ6IrDhrTdKMEnv3xrCleAePxIdy1g="
+    },
+    {
+      "mvn-path": "org/basepom/basepom-oss/25/basepom-oss-25.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-krZ7hMQiQvcBSxys8GhOCb7qRP+4SHiVbBDe+AnU104="
+    },
+    {
+      "mvn-path": "org/basepom/basepom-oss/59/basepom-oss-59.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-kQJyn5o8X5jardU5lc+KQ1ytBUrVElMLLQvGl8NXGXs="
+    },
+    {
+      "mvn-path": "org/basepom/basepom-oss/65/basepom-oss-65.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-mZ0hYOn1/8RHIqIFvEsSsWBOKwS/Putel94LJymuv1M="
+    },
+    {
+      "mvn-path": "org/checkerframework/checker-qual/3.43.0/checker-qual-3.43.0.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-P7wumPBYVMPfFt+auqlVuRsVs+ysM2IyCO1kJGQO8PY="
+    },
+    {
+      "mvn-path": "org/checkerframework/checker-qual/3.43.0/checker-qual-3.43.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-kxO/U7Pv2KrKJm7qi5bjB5drZcCxZRDMbwIxn7rr7UM="
     },
     {
       "mvn-path": "org/clojure/clojure/1.10.3/clojure-1.10.3.jar",
@@ -173,6 +1768,16 @@
       "hash": "sha256-rmomS6HkmlULdsb38XWRyXGXxaUbSteKUnTMabckjC0="
     },
     {
+      "mvn-path": "org/clojure/core.rrb-vector/0.1.2/core.rrb-vector-0.1.2.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-UfmOunss1C7jDzgmkl3N6HkRZ/dvcSMprlG4gkToE44="
+    },
+    {
+      "mvn-path": "org/clojure/core.rrb-vector/0.1.2/core.rrb-vector-0.1.2.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-juK6yvw4QzWMznZRDXMyQhK7NRn61XgE7Oq9w3rFCR8="
+    },
+    {
       "mvn-path": "org/clojure/core.specs.alpha/0.2.56/core.specs.alpha-0.2.56.jar",
       "mvn-repo": "https://repo1.maven.org/maven2/",
       "hash": "sha256-/PRCveArBKhj8vzFjuaiowxM8Mlw99q4VjTwq3ERZrY="
@@ -201,6 +1806,21 @@
       "mvn-path": "org/clojure/core.specs.alpha/0.4.74/core.specs.alpha-0.4.74.pom",
       "mvn-repo": "https://repo1.maven.org/maven2/",
       "hash": "sha256-M0EOuKpz1S2Vez3G4KZfOZisBiPL2BPZDDPm5onEJCk="
+    },
+    {
+      "mvn-path": "org/clojure/java.classpath/1.0.0/java.classpath-1.0.0.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-wU4OEDBKXlz9LMdC+976wfUpPuxgcML/6JA/tcf+fW8="
+    },
+    {
+      "mvn-path": "org/clojure/java.classpath/1.0.0/java.classpath-1.0.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-C+AThRRX/CTENM5FU0ZD8iblwQgASGJT/Tc/LglUXig="
+    },
+    {
+      "mvn-path": "org/clojure/pom.contrib/0.2.2/pom.contrib-0.2.2.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-4OoifEnFw+MHVM0m/MV75+Telz/kOqXMZmdAHsXBAyM="
     },
     {
       "mvn-path": "org/clojure/pom.contrib/0.3.0/pom.contrib-0.3.0.pom",
@@ -253,6 +1873,16 @@
       "hash": "sha256-PLp+DcwIXEzpLd3/6iJhJP+sF4vnm9A3m1suMKlpy+o="
     },
     {
+      "mvn-path": "org/clojure/tools.cli/1.1.230/tools.cli-1.1.230.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-kWYwtTmkP/RotN0BbGKFfitMtdpmhvEpdYfN1DyhAs0="
+    },
+    {
+      "mvn-path": "org/clojure/tools.cli/1.1.230/tools.cli-1.1.230.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-v7Yh5LAaW4vOEWpgcIQNzdWUnomceEaNgRtuiqqf0cc="
+    },
+    {
       "mvn-path": "org/clojure/tools.logging/1.3.2/tools.logging-1.3.2.jar",
       "mvn-repo": "https://repo1.maven.org/maven2/",
       "hash": "sha256-JGjKnl2fpTakyYJs88VyiX1Sj2ZkRNdrh5ge00Jku/w="
@@ -263,14 +1893,179 @@
       "hash": "sha256-Rw777O9YI/8Kt5AK3/nHkPBldnToiX2NtkhdstLI6MA="
     },
     {
-      "mvn-path": "selmer/selmer/1.13.5/selmer-1.13.5.jar",
-      "mvn-repo": "https://repo.clojars.org/",
-      "hash": "sha256-IksEbH2B7EDQhh3noWR38cYa7iGYF223PMArsuVfGiM="
+      "mvn-path": "org/clojure/tools.reader/1.3.6/tools.reader-1.3.6.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-EdGzHyxlwzVbKSu5tEuPyv2lS0TaY+NKuXt5qKs7uOA="
     },
     {
-      "mvn-path": "selmer/selmer/1.13.5/selmer-1.13.5.pom",
+      "mvn-path": "org/clojure/tools.reader/1.3.6/tools.reader-1.3.6.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-rvXugot8sUocWPRbn4oQ/zQMV2mSXqDvXDXR5J2SC+o="
+    },
+    {
+      "mvn-path": "org/derive4j/derive4j-annotation/1.1.0/derive4j-annotation-1.1.0.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-xNomW8R7fsmOH3SBRAXAl4e7cziZbX/il5RgHFMecx4="
+    },
+    {
+      "mvn-path": "org/derive4j/derive4j-annotation/1.1.0/derive4j-annotation-1.1.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-7fyD+c+96Wi+ejANPWJhfHSWIAcwf872s+MeN/8r4QQ="
+    },
+    {
+      "mvn-path": "org/immutables/encode/2.5.6/encode-2.5.6.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-izBpxMQ+BiAqF2eTqX5SP6dB3g8RaV91CBiiXLwVyfI="
+    },
+    {
+      "mvn-path": "org/immutables/encode/2.5.6/encode-2.5.6.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-BoWw0PeHbEnYZz3475KeEdQxuKTTcfv5wNwDvpDwbxI="
+    },
+    {
+      "mvn-path": "org/immutables/immutables/2.5.6/immutables-2.5.6.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-yQj8BCYCMS5F4aSe6iOD9JZKmodbfM5XvJidvqMMxN8="
+    },
+    {
+      "mvn-path": "org/javassist/javassist/3.30.2-GA/javassist-3.30.2-GA.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-66NykJlLXkho86+Y/xE/YkSmsJk4XZrUaIEwfTywGq8="
+    },
+    {
+      "mvn-path": "org/javassist/javassist/3.30.2-GA/javassist-3.30.2-GA.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-QieFHLcOQ/c6zti//mkt465EEsSmLc3/BV5RPuPYAaM="
+    },
+    {
+      "mvn-path": "org/jsoup/jsoup/1.23.2/jsoup-1.23.2.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-P/KL6v1ITpw0XgdJ1pfSqjHyms5UtdTaToN15tj+GAI="
+    },
+    {
+      "mvn-path": "org/junit/junit-bom/5.10.0/junit-bom-5.10.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-4AbdiJT5/Ht1/DK7Ev5e2L5lZn1bRU+Z4uC4xbuNMLM="
+    },
+    {
+      "mvn-path": "org/junit/junit-bom/5.10.2/junit-bom-5.10.2.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Fp3ZBKSw9lIM/+ZYzGIpK/6fPBSpifqSEgckzeQ6mWg="
+    },
+    {
+      "mvn-path": "org/junit/junit-bom/5.13.4/junit-bom-5.13.4.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-16CKmbJQLwu2jNTh+YTwv2kySqogi9D3M2bAP8NUikI="
+    },
+    {
+      "mvn-path": "org/junit/junit-bom/5.9.1/junit-bom-5.9.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-sWPBz8j8H9WLRXoA1YbATEbphtdZBOnKVMA6l9ZbSWw="
+    },
+    {
+      "mvn-path": "org/ow2/asm/asm-bom/9.7.1/asm-bom-9.7.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-qNMCypF0b46grZBx9i/zoNq9Ov5h2hTMgMHIdc9hi0I="
+    },
+    {
+      "mvn-path": "org/ow2/ow2/1.5.1/ow2-1.5.1.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-Mh3bt+5v5PU96mtM1tt0FU1r+kI5HB92OzYbn0hazwU="
+    },
+    {
+      "mvn-path": "org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-saAPWxxNvmK4BdZdI5Eab3cGOInXyx6G/oOJ1hkEc/c="
+    },
+    {
+      "mvn-path": "org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-fhRGSZs1lnXYqr5q8t6GuF5yrooqkywLQNDlulcJdDk="
+    },
+    {
+      "mvn-path": "org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-LmJcP1U83dSfhVTOqZJsv3BnOz1oM0ZPDFoC9NkTBZQ="
+    },
+    {
+      "mvn-path": "org/slf4j/slf4j-bom/2.0.16/slf4j-bom-2.0.16.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-BWYEjsglzfKHWGIK9k2eFK44qc2HSN1vr6bfSkGUwnk="
+    },
+    {
+      "mvn-path": "org/slf4j/slf4j-bom/2.0.20/slf4j-bom-2.0.20.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-NRo9NPCIaUImjvzykXCMSN+tzn8mQ4N+/bSmlU1ObGI="
+    },
+    {
+      "mvn-path": "org/slf4j/slf4j-jdk14/2.0.20/slf4j-jdk14-2.0.20.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-8C8uYBXa6musk6to36GvDGYBsz9aK9k0J1YmxVoDMsc="
+    },
+    {
+      "mvn-path": "org/slf4j/slf4j-jdk14/2.0.20/slf4j-jdk14-2.0.20.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-3AQGoGnoxWIDXsQ79vakkOW7I3i1F4RzEJXLiq3cwrM="
+    },
+    {
+      "mvn-path": "org/slf4j/slf4j-parent/2.0.16/slf4j-parent-2.0.16.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-CaC0zIFNcnRhbJsW1MD9mq8ezIEzNN5RMeVHJxsZguU="
+    },
+    {
+      "mvn-path": "org/slf4j/slf4j-parent/2.0.20/slf4j-parent-2.0.20.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-2THPmc/TVU0yKAnfA8Q++JcILNSA1v+RtE2PBnyjJMg="
+    },
+    {
+      "mvn-path": "org/sonatype/oss/oss-parent/7/oss-parent-7.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-tR+IZ8kranIkmVV/w6H96ne9+e9XRyL+kM5DailVlFQ="
+    },
+    {
+      "mvn-path": "org/sonatype/oss/oss-parent/9/oss-parent-9.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-+0AmX5glSCEv+C42LllzKyGH7G8NgBgohcFO8fmCgno="
+    },
+    {
+      "mvn-path": "org/tcrawley/dynapath/1.1.0/dynapath-1.1.0.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-n8eqO+Y4XaOtIqBlJvFaXTNdnonUDzm/L5oA4Lu9iug="
+    },
+    {
+      "mvn-path": "org/tcrawley/dynapath/1.1.0/dynapath-1.1.0.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-5OPOTeIWKm8U9QjB0Nv0s9tsrBk5E+kVeAhcGLesJho="
+    },
+    {
+      "mvn-path": "org/yaml/snakeyaml/2.4/snakeyaml-2.4.jar",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-73ea9dKand6MxwzgNB9cb3c14j7f+Whc6qnTU1m3u38="
+    },
+    {
+      "mvn-path": "org/yaml/snakeyaml/2.4/snakeyaml-2.4.pom",
+      "mvn-repo": "https://repo1.maven.org/maven2/",
+      "hash": "sha256-4VSjIxzWzeaKq/J0/RiWTUmpwaX16e079HHprnvfCOY="
+    },
+    {
+      "mvn-path": "progrock/progrock/0.1.2/progrock-0.1.2.jar",
       "mvn-repo": "https://repo.clojars.org/",
-      "hash": "sha256-712+i9+p1UrjrxDbXS3DMNe1nshAhoi+tdzFZ0DwnwY="
+      "hash": "sha256-Aln+tbAkduswC31k5UPrVM5Kw9yuU5gxDxZCdo/VPyo="
+    },
+    {
+      "mvn-path": "progrock/progrock/0.1.2/progrock-0.1.2.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-6rULcjyeeEkPWDy5n7HUa8KA/xH9X4Ujub7XamTq8CM="
+    },
+    {
+      "mvn-path": "slingshot/slingshot/0.12.2/slingshot-0.12.2.jar",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-porCK/LqPNVM4023D9aYRNYx71SfZFDCeMMOb3nfY/M="
+    },
+    {
+      "mvn-path": "slingshot/slingshot/0.12.2/slingshot-0.12.2.pom",
+      "mvn-repo": "https://repo.clojars.org/",
+      "hash": "sha256-SrxOK5ppxzvTc+gy0/AOWQZ4Q/+DUe/V7rsfOCTbnFE="
     }
   ]
 }

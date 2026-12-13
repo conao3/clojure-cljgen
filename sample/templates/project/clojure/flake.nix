@@ -1,5 +1,5 @@
 {
-  description = "{{repo-name}}";
+  description = "{{ repo_name }}";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -40,8 +40,8 @@
 
             jar = cljpkgs.mkCljBin {
               projectSrc = ./.;
-              name = "com.github.conao3/{{repo-name}}";
-              main-ns = "{{repo-name}}.core";
+              name = "com.github.conao3/{{ repo_name }}";
+              main-ns = "{{ repo_name }}.core";
               jdkRunner = pkgs.jdk25_headless;
             };
 

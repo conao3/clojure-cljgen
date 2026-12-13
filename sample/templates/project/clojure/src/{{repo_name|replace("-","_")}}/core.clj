@@ -1,4 +1,4 @@
-(ns {{repo-name}}.core
+(ns {{ repo_name }}.core
   (:gen-class))
 
 

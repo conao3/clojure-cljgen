@@ -1,7 +1,7 @@
-(ns {{repo-name}}.core-test
+(ns {{ repo_name }}.core-test
   (:require
     [clojure.test :as t]
-    [{{repo-name}}.core :as core]))
+    [{{ repo_name }}.core :as core]))
 
 
 (t/deftest main-prints-a-greeting

@@ -1,4 +1,4 @@
-# {{repo-name}}
+# {{ repo_name }}
 
 Run the starter with `nix run .`. It prints `Hello, world!`.
 
