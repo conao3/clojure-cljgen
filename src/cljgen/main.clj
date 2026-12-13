@@ -7,7 +7,8 @@
     [cljgen.git :as git]
     [cljgen.source :as source]
     [cljgen.template :as template]
-     [clojure.edn :as edn]
+    [cljgen.update :as update]
+    [clojure.edn :as edn]
     [clojure.string :as string]))
 
 
@@ -46,17 +47,19 @@
     :template {:desc "Template name (gen)"}
     :config-dir {:desc "Directory that contains templates/; with --repo, a path inside the repository"
                  :default-desc "~/.config/cljgen, or the repository root with --repo"}
-    :repo {:desc "Git repository (URL or local path) to read templates from"}
+    :repo {:desc "Git repository (URL or local path) to read templates from (gen, list; update: override the recorded one)"}
     :rev {:desc "Template revision: branch, tag or commit (default: latest on the default branch)"}
-    :change-dir {:desc "Output directory"
+    :change-dir {:desc "Output directory (gen) or project directory (update)"
                  :alias :C
                  :default-desc "."
                  :default "."}
-    :answers-file {:desc "Answers file, relative to the output directory"
+    :answers-file {:desc "Answers file, relative to the project directory"
                    :default template/default-answers-file}
     :force {:desc "gen: overwrite existing files" :coerce :boolean}
     :dry-run {:desc "Print what would be written or run, change nothing" :coerce :boolean}
-    :skip-tasks {:desc "gen: do not run the template's tasks" :coerce :boolean}}})
+    :skip-tasks {:desc "gen: do not run the template's tasks" :coerce :boolean}
+    :run-tasks {:desc "update: run the template's tasks after merging" :coerce :boolean}
+    :allow-dirty {:desc "update: run even with uncommitted changes or outside git" :coerce :boolean}}})
 
 
 (defn- help
@@ -67,10 +70,11 @@
      "  cljgen list [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]"
      "  cljgen gen --template NAME [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]"
      "             [-C DIR] [--force] [--dry-run] [--skip-tasks] ['{:param value}']"
+     "  cljgen update [-C DIR] [--rev REV] [--allow-dirty] [--dry-run] [--run-tasks] ['{:param value}']"
      ""
      "Options:"
      (cli/format-opts (assoc cli-spec :order [:template :config-dir :repo :rev :change-dir :answers-file
-                                              :force :dry-run :skip-tasks :help]))]))
+                                              :force :dry-run :skip-tasks :run-tasks :allow-dirty :help]))]))
 
 
 (defn- parse-params
@@ -111,8 +115,13 @@
                              :out-dir (:change-dir opts)
                              :params (parse-params args))))
 
+        (= "update" cmd)
+        (update/update! (assoc opts
+                               :project-dir (:change-dir opts)
+                               :params (parse-params args)))
+
         :else
-        (throw (ex-info (format "Unknown command %s; use gen or list (see cljgen --help)"
+        (throw (ex-info (format "Unknown command %s; use gen, update or list (see cljgen --help)"
                                 (pr-str cmd))
                         {}))))
     (catch clojure.lang.ExceptionInfo e
