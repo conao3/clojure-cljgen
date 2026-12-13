@@ -75,6 +75,8 @@ cljgen update '{:license "Apache-2.0"}'  # change or add parameters
 
 Files are matched by their path in the template, so a parameter change that renames `src/{{ name }}.clj` moves the file and keeps its local edits.
 
+The answers file stores every answer, including the defaults resolved at generation time. A later change to a default in `.cljgen.yml`, or a default computed from another parameter (`package-name` from `repo-name`), does not change the project on update; pass the new value explicitly, for example `cljgen update '{:repo-name "new" :package-name "new"}'`.
+
 `update` refuses to run when the project has uncommitted or untracked changes, or is not in a git worktree, so the result can be reviewed with `git diff` and undone. `--allow-dirty` skips this check. `--dry-run` prints the planned changes, exits 1 if there would be conflicts, and changes nothing.
 
 After merging, `update` records the new revision and answers in the answers file, also when there are conflicts: resolve the markers, then commit. Running `update` again from the old revision would redo the merge and conflict again on the hunks already resolved. When there are conflicts, `update` lists the files on stderr and exits 1.
