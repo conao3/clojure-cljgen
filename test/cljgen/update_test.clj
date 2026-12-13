@@ -117,7 +117,30 @@
               (t/is (= "# renamed\n\nintro\nLocal note.\n\n## Usage\n\nusage text\n\n## License\n\nMIT\n"
                        (u/slurp-in project "README.md")))
               (t/is (= "renamed" (get-in (source/read-answers (fs/path project ".cljgen-answers.edn"))
-                                         [:answers :name]))))))))))
+                                         [:answers :name])))))
+          (u/commit! project "rename")
+
+          (u/write! tdir {".cljgen.yml" "args:\n  - name\n  - name: license\n    default: MIT\n  - name: owner\n    description: GitHub owner\n"
+                          "OWNERS" "{{ owner }}\n"})
+          (let [v3 (u/commit! repo "v3")
+                answers #(source/read-answers (fs/path project ".cljgen-answers.edn"))]
+            (t/testing "a new parameter without default fails with its name and changes nothing"
+              (let [{:keys [exit err]} (update)]
+                (t/is (= 1 exit))
+                (t/is (string/includes? err "Missing parameters: :owner (GitHub owner)"))
+                (t/is (= "" (status)))
+                (t/is (= v2 (:revision (answers))))))
+            (t/testing "--rev chooses the target revision"
+              (let [{:keys [exit]} (update "--rev" v2)]
+                (t/is (= 0 exit))
+                (t/is (= "" (status)))))
+            (t/testing "the new parameter can be given on update"
+              (let [{:keys [exit out]} (update "{:owner \"conao3\"}")]
+                (t/is (= 0 exit))
+                (t/is (string/includes? out "add OWNERS"))
+                (t/is (= "conao3\n" (u/slurp-in project "OWNERS")))
+                (t/is (= v3 (:revision (answers))))
+                (t/is (= {:name "renamed" :license "MIT" :owner "conao3"} (:answers (answers))))))))))))
 
 
 (t/deftest update-refusals-test
