@@ -265,7 +265,34 @@ Commit the project, including `.cljgen-answers.edn`. When the template changes l
 
 The [Clojure template](sample/templates/project/clojure) uses JDK 25, Clojure CLI and Kaocha. The namespace `demo-cli.core` lives in `src/demo_cli/core.clj`. The test checks that the program prints `Hello, world!`. Both Nix and Clojure dependencies have lockfiles.
 
-Run `make check` from the cljgen repository root to run the unit tests (`make test`), build the native CLI, run the end-to-end update test (`test/e2e-update.sh`) with it, generate a temporary project and run its checks.
+### Generate an Emacs Lisp Package
+
+The [Emacs Lisp template](sample/templates/project/elisp) writes the package files directly into the `-C` directory, which is the repository `conao3/<pkg-name>.el`:
+
+```bash
+cljgen gen --repo https://github.com/conao3/clojure-cljgen --config-dir sample \
+  --template project/elisp -C ~/ghq/github.com/conao3/foo.el \
+  '{:pkg-name "foo" :description "Do foo in Emacs"}'
+cd ~/ghq/github.com/conao3/foo.el
+git init
+git add .
+nix develop --command make check
+```
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `:pkg-name` | (required) | Package name without `.el`; the files are `foo.el` and `test/foo-tests.el` |
+| `:description` | (required) | One-line description without a final period, used in the package header, README, flake and banner |
+| `:vow` | `false` | Depend on [vow](https://github.com/conao3/vow.el): adds `(vow "0.0.1")` to `Package-Requires`, a `make deps` target that installs vow into keg's `.keg/<emacs-version>/elpa`, the vow flake input, and an install note in the README. Raises the minimum Emacs to 31.1 |
+| `:emacs-min` | `"31.1"` | Minimum Emacs in `Package-Requires`, the README badge and the CI matrix (a string) |
+
+The package has a cort test, a `Keg` file, GPL-3.0 `LICENSE`, `README.org`, `AGENTS.md` and a Nix flake with its lockfile. Its development shell has Emacs 31, GNU Make, jq, [keg](https://github.com/conao3/keg.el) and [elsmith](https://github.com/conao3/rust-elsmith). `make check` runs `keg lint`, the cort tests and `make version-check`, which fails on uses of functions newer than the minimum Emacs. `nix run .` starts `emacs -Q` with the package loaded. CI runs `make lint test` on the minimum Emacs, the latest release of each newer major version and the snapshot, and `make version-check` and `nix build` in a Nix job.
+
+The task runs `placeholder-banner` to write `docs/assets/banner.png`, so it must be on `PATH`; pass `--skip-tasks` otherwise.
+
+### Checks of cljgen
+
+Run `make check` from the cljgen repository root to run the unit tests (`make test`), build the native CLI, run the end-to-end update test (`test/e2e-update.sh`) with it, generate temporary projects from the Clojure template and the Emacs Lisp template (with `:vow` false and true) and run their checks.
 
 ## License
 

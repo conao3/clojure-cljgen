@@ -1,0 +1,14 @@
+args:
+  - name: pkg-name
+    description: Package name without ".el", for example "foo" for foo.el (repository conao3/foo.el)
+  - name: description
+    description: One-line description of the package, without a final period
+  - name: vow
+    default: false
+    description: Depend on vow (conao3/vow.el), which raises the minimum Emacs to 31.1
+  - name: emacs-min
+    default: "31.1"
+    description: Minimum Emacs version in Package-Requires and the CI matrix
+tasks:
+  - [placeholder-banner, --repo, "conao3/{{ pkg_name }}.el", --name, "{{ pkg_name }}.el",
+     --tagline, "{{ description }}", --out, docs/assets/banner.png]

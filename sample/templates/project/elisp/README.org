@@ -1,0 +1,58 @@
+{% set emacs_version = '31.1' if vow and (emacs_min|split('.'))[0]|int < 31 else emacs_min %}
+#+author: conao3
+
+#+html: <p align="center"><img src="docs/assets/banner.png" alt="{{ pkg_name }}.el: {{ description }}" width="880"></p>
+
+#+html: <p align="center"><strong>{{ description }}</strong></p>
+
+#+html: <p align="center"><a href="https://elispore.conao3.com/?q=repo:conao3/{{ pkg_name }}.el"><img src="https://img.shields.io/static/v1?label=elispore&message={{ pkg_name }}.el&color=c96442" alt="Elispore"></a> <a href="https://github.com/conao3/{{ pkg_name }}.el/actions/workflows/ci.yml"><img src="https://github.com/conao3/{{ pkg_name }}.el/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a> <a href="https://github.com/conao3/{{ pkg_name }}.el/releases"><img src="https://img.shields.io/github/v/tag/conao3/{{ pkg_name }}.el" alt="Latest tag"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/{{ pkg_name }}.el" alt="License: GPL-3.0"></a> <a href="{{ pkg_name }}.el"><img src="https://img.shields.io/badge/Emacs-{{ emacs_version }}%2B-7F5AB6" alt="Emacs {{ emacs_version }}+"></a> <a href="https://github.com/conao3/{{ pkg_name }}.el/stargazers"><img src="https://img.shields.io/github/stars/conao3/{{ pkg_name }}.el?style=flat" alt="GitHub stars"></a></p>
+
+#+html: <p align="center"><a href="#install">Install</a> | <a href="#usage">Usage</a> | <a href="#customize">Customize</a> | <a href="#contribution">Contribution</a> | <a href="#license">License</a></p>
+
+#+html: <h1>{{ pkg_name }}.el</h1>
+
+* Description
+{{ description }}.
+
+* Install
+{% if vow %}
+{{ pkg_name }}.el needs Emacs {{ emacs_version }} and [[https://github.com/conao3/vow.el][vow]], which is not on MELPA.
+Install vow first, then {{ pkg_name }}.el:
+
+#+begin_src emacs-lisp
+  (leaf vow
+    :vc (:url "https://github.com/conao3/vow.el"))
+
+  (leaf {{ pkg_name }}
+    :vc (:url "https://github.com/conao3/{{ pkg_name }}.el"))
+#+end_src
+{% else %}
+#+begin_src emacs-lisp
+  (leaf {{ pkg_name }}
+    :vc (:url "https://github.com/conao3/{{ pkg_name }}.el"))
+#+end_src
+{% endif %}
+
+* Usage
+
+* Customize
+
+* Contribution
+Development uses [[https://nixos.org][Nix]] and [[https://github.com/conao3/keg.el][keg]].
+
+#+begin_src shell
+  nix develop                       # Enter the development shell
+  make check                        # Run lint, test and version-check
+  nix run                           # Start Emacs with {{ pkg_name }} loaded
+  nix fmt                           # Format the Nix files
+#+end_src
+
+* License
+#+begin_example
+  General Public License Version 3 (GPLv3)
+  Copyright (c) Naoya Yamashita - https://conao3.com
+  https://github.com/conao3/{{ pkg_name }}.el/blob/master/LICENSE
+#+end_example
+
+* Author
+- Naoya Yamashita ([[https://github.com/conao3][conao3]])

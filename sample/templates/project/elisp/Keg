@@ -1,0 +1,9 @@
+;; Keg
+
+(source gnu melpa)
+
+(package
+ ({{ pkg_name }}
+  (recipe . ({{ pkg_name }} :fetcher github :repo "conao3/{{ pkg_name }}.el"))))
+
+(dev-dependency cort)
