@@ -34,7 +34,7 @@
 
 {% endif %}
 (defgroup {{ pkg_name }} nil
-  "{{ description }}."
+  "{{ description|replace('\\', '\\\\')|replace('"', '\\"') }}."
   :group 'convenience
   :link '(url-link :tag "Github" "https://github.com/conao3/{{ pkg_name }}.el"))
 

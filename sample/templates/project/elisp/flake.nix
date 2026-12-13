@@ -1,5 +1,5 @@
 {
-  description = "{{ description }}";
+  description = "{{ description|replace('\\', '\\\\')|replace('"', '\\"') }}";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
