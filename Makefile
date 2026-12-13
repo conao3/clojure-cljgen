@@ -26,7 +26,7 @@ test:
 
 .PHONY: format
 format:
-	nix fmt
+	nix fmt -- flake.nix
 
 .PHONY: build
 build:
