@@ -1,7 +1,7 @@
 all:
 
 .PHONY: check
-check:
+check: test
 	@set -eu; \
 	mkdir -p .claude-dev/scratch; \
 	tmp=$$(mktemp -d "$$PWD/.claude-dev/scratch/cljgen.XXXXXXXX"); \
@@ -19,6 +19,10 @@ check:
 	git init -q; \
 	git add -f .; \
 	nix develop --command make check
+
+.PHONY: test
+test:
+	nix develop --command clojure -M:test
 
 .PHONY: format
 format:
