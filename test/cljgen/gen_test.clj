@@ -2,6 +2,7 @@
   (:require
     [babashka.fs :as fs]
     [cljgen.source :as source]
+    [cljgen.store :as store]
     [cljgen.test-util :as u]
     [clojure.string :as string]
     [clojure.test :as t]))
@@ -42,14 +43,19 @@
           (let [{:keys [exit out] :as r} (gen "-C" (str (fs/path dir "out")) "--dry-run" "{:repo-name \"demo-cli\"}")]
             (t/is (= 0 exit) (pr-str r))
             (t/is (string/includes? out "write src/demo_cli/core.clj\n"))
-            (t/is (string/includes? out "write .cljgen-answers.edn\n"))
+            (t/is (not (string/includes? out ".cljgen-answers.edn")))
             (t/is (string/includes? out "run printf '%s' 'demo-cli' > task-string.txt\n"))
-            (t/is (not (fs/exists? (fs/path dir "out"))))))
+            (t/is (string/includes? (:err r) (str "would record the answers in " (u/record-path cache (fs/path dir "out") "t"))))
+            (t/is (not (fs/exists? (fs/path dir "out"))))
+            (t/is (not (fs/exists? (u/state-dir cache))) "no state is written")))
 
-        (t/testing "gen writes files, the answers file, and runs tasks"
+        (t/testing "gen writes files, records the answers in the state directory, and runs tasks"
           (let [{:keys [exit err] :as r} (gen "-C" (str out) "{:repo-name \"demo-cli\"}")
-                answers (source/read-answers (fs/path out ".cljgen-answers.edn"))]
+                answers (u/answers cache out "t")]
             (t/is (= 0 exit) (pr-str r))
+            (t/is (= #{"src/demo_cli/core.clj" "LICENSE" "task-string.txt" "task-list.txt"} (u/tree out))
+                  "no cljgen file is written into the output directory")
+            (t/is (string/includes? err (str "recorded the answers in " (u/record-path cache out "t"))))
             (t/is (= "(ns demo-cli.core)\n" (u/slurp-in out "src/demo_cli/core.clj")))
             (t/is (= (str "Copyright (c) " (year) "\n") (u/slurp-in out "LICENSE")))
             (t/is (= "demo-cli" (u/slurp-in out "task-string.txt")))
@@ -67,7 +73,6 @@
           (let [{:keys [exit err]} (gen "-C" (str out) "--skip-tasks" "{:repo-name \"demo-cli\"}")]
             (t/is (= 1 exit))
             (t/is (string/includes? err "LICENSE"))
-            (t/is (string/includes? err ".cljgen-answers.edn"))
             (t/is (not (string/includes? err "core.clj")))
             (t/is (= "mine\n" (u/slurp-in out "LICENSE")))
             (t/is (not (fs/exists? (fs/path out "src/demo_cli/core.clj"))))))
@@ -101,7 +106,7 @@
               (let [out (fs/path dir "local")
                     {:keys [exit]} (u/cli cache "gen" "--config-dir" (str (fs/path repo "sample")) "--template" "t"
                                           "-C" (str out) "{:name \"n\"}")
-                    answers (source/read-answers (fs/path out ".cljgen-answers.edn"))]
+                    answers (u/answers cache out "t")]
                 (t/is (= 0 exit))
                 (t/is (= "v2 n\n" (u/slurp-in out "a.txt")))
                 (t/is (= {:repo (str (fs/real-path repo)) :path "sample/templates/t" :revision v2}
@@ -111,7 +116,7 @@
               (let [out (fs/path dir "dirty")
                     {:keys [exit]} (u/cli cache "gen" "--config-dir" (str (fs/path repo "sample")) "--template" "t"
                                           "-C" (str out) "{:name \"n\"}")
-                    answers (source/read-answers (fs/path out ".cljgen-answers.edn"))]
+                    answers (u/answers cache out "t")]
                 (t/is (= 0 exit))
                 (t/is (= "dirty n\n" (u/slurp-in out "a.txt")))
                 (t/is (nil? (:repo answers)))
@@ -122,7 +127,7 @@
                     out (fs/path dir "url")
                     {:keys [exit] :as r} (u/cli cache "gen" "--repo" url "--config-dir" "sample" "--rev" v1
                                                 "--template" "t" "-C" (str out) "{:name \"n\"}")
-                    answers (source/read-answers (fs/path out ".cljgen-answers.edn"))]
+                    answers (u/answers cache out "t")]
                 (t/is (= 0 exit) (pr-str r))
                 (t/is (= "v1 n\n" (u/slurp-in out "a.txt")))
                 (t/is (= {:repo url :path "sample/templates/t" :revision v1}
@@ -130,3 +135,75 @@
                 (t/is (= 1 (count (fs/list-dir (fs/path cache "repos")))))))
             (t/testing "list reads a repository"
               (t/is (= "t\n" (:out (u/cli cache "list" "--repo" (str repo) "--config-dir" "sample")))))))))))
+
+
+(t/deftest answers-store-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [config-dir (fs/path dir "config")
+            cache (fs/path dir "cache")
+            state (u/state-dir cache)
+            home (fs/path dir "home")
+            gen (fn [template & args]
+                  (apply u/cli cache "gen" "--config-dir" (str config-dir) "--template" template args))]
+        (u/write! (fs/path config-dir "templates") {"file/readme/.cljgen.yml" "args:\n  - name\n"
+                                                    "file/readme/README.md" "# {{ name }}\n"
+                                                    "license/.cljgen.yml" ""
+                                                    "license/LICENSE" "MIT\n"})
+
+        (t/testing "the key of a directory under HOME is its path relative to HOME"
+          (let [project (fs/path home "ghq" "github.com" "o" "r")]
+            (t/is (= 0 (:exit (gen "file/readme" "-C" (str project) "{:name \"r\"}"))))
+            (t/is (= #{"README.md"} (u/tree project)))
+            (t/is (fs/regular-file? (fs/path state "answers" "home" "ghq" "github.com" "o" "r" "file%2Freadme.edn")))
+            (t/is (= "ghq/github.com/o/r" (store/project-key home project)))
+            (t/is (= "" (store/project-key home home)))))
+
+        (t/testing "the key of a directory outside HOME is its absolute canonical path"
+          (let [real (fs/path dir "real")
+                link (fs/path dir "link")]
+            (fs/create-dirs real)
+            (fs/create-sym-link link real)
+            (t/is (= (str (fs/path (fs/real-path real) "new" "x"))
+                     (store/project-key home (fs/path link "new" ".." "new" "x")))
+                  "links are resolved, also when the directory does not exist yet")
+            (t/is (= 0 (:exit (gen "license" "-C" (str (fs/path link "p"))))))
+            (t/is (fs/regular-file? (apply fs/path state "answers" "abs"
+                                           (concat (map str (fs/real-path real)) ["p" "license.edn"]))))))
+
+        (t/testing "several templates in one directory each get a record"
+          (let [project (fs/path home "multi")]
+            (t/is (= 0 (:exit (gen "file/readme" "-C" (str project) "{:name \"m\"}"))))
+            (t/is (= 0 (:exit (gen "license" "-C" (str project)))))
+            (t/is (= #{"README.md" "LICENSE"} (u/tree project)))
+            (t/is (= "file/readme" (:template (u/answers cache project "file/readme"))))
+            (t/is (= "license" (:template (u/answers cache project "license"))))
+            (let [{:keys [exit out]} (u/cli cache "answers" "-C" (str project))]
+              (t/is (= 0 exit))
+              (t/is (string/includes? out (str ";; " (u/record-path cache project "file/readme") "\n")))
+              (t/is (string/includes? out (str ";; " (u/record-path cache project "license") "\n")))
+              (t/is (string/includes? out "{:name \"m\"}")))
+            (let [{:keys [exit out]} (u/cli cache "answers" "-C" (str project) "--template" "license")]
+              (t/is (= 0 exit))
+              (t/is (not (string/includes? out "readme"))))
+            (let [{:keys [exit out]} (u/cli cache "answers" "--all")]
+              (t/is (= 0 exit))
+              (t/is (= 4 (count (string/split-lines out))))
+              (t/is (string/includes? out (str (u/record-path cache project "license") "\n"))))))
+
+        (t/testing "answers fails for a directory without records and says where it looked"
+          (let [{:keys [exit err]} (u/cli cache "answers" "-C" (str dir))]
+            (t/is (= 1 exit))
+            (t/is (string/includes? err (str "looked in " (fs/path state "answers" "abs"))))))
+
+        (t/testing "--answers-file keeps the record in that file instead of the state directory"
+          (let [project (fs/path dir "explicit")
+                file (fs/path dir "records" "explicit.edn")
+                before (u/tree state)]
+            (t/is (= 0 (:exit (gen "license" "-C" (str project) "--answers-file" (str file)))))
+            (t/is (= "license" (:template (source/read-answers file))))
+            (t/is (= before (u/tree state)))
+            (t/is (= #{"LICENSE"} (u/tree project)))
+            (let [{:keys [exit err]} (gen "license" "-C" (str (fs/path dir "explicit2")) "--answers-file" (str file))]
+              (t/is (= 1 exit))
+              (t/is (string/includes? err (str "Refusing to overwrite the answers file " file))))))))))

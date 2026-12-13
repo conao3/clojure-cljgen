@@ -6,6 +6,7 @@
     [cljgen.gen :as gen]
     [cljgen.git :as git]
     [cljgen.source :as source]
+    [cljgen.store :as store]
     [cljgen.template :as template]
     [cljgen.update :as update]
     [clojure.edn :as edn]
@@ -18,6 +19,16 @@
 (def ^:dynamic *cache-dir*
   "Cache directory for fetched template repositories; nil means
   `git/default-cache-dir`."
+  nil)
+
+
+(def ^:dynamic *state-dir*
+  "State directory for answers records; nil means `store/default-state-dir`."
+  nil)
+
+
+(def ^:dynamic *home*
+  "Home directory; nil means $HOME."
   nil)
 
 
@@ -39,22 +50,44 @@
     (template-names config-dir)))
 
 
+(defn- show-answers
+  "The `answers` command: print the records of a directory, or with `all`
+  the paths of every record."
+  [{:keys [change-dir template all state-dir home]}]
+  (if all
+    (doseq [path (store/all-records state-dir)]
+      (println path))
+    (let [dir (str (store/canonical-dir change-dir))
+          {searched :dir paths :paths} (store/project-records state-dir (store/project-key home dir))
+          paths (cond->> paths
+                  template (filter #(= template (store/record-template %))))]
+      (when (empty? paths)
+        (throw (ex-info (format "No answers recorded for %s%s (looked in %s)"
+                                dir (if template (str " and template " template) "") searched)
+                        {})))
+      (doseq [path paths]
+        (println (str ";; " path))
+        (print (slurp (fs/file path))))))
+  0)
+
+
 ;; Entrypoint
 
 (def cli-spec
   {:spec
    {:help {:desc "Show help" :alias :h :coerce :boolean}
-    :template {:desc "Template name (gen)"}
+    :template {:desc "Template name (gen); update, answers: the record to use when a directory has several"}
     :config-dir {:desc "Directory that contains templates/; with --repo, a path inside the repository"
                  :default-desc "~/.config/cljgen, or the repository root with --repo"}
     :repo {:desc "Git repository (URL or local path) to read templates from (gen, list; update: override the recorded one)"}
     :rev {:desc "Template revision: branch, tag or commit (default: latest on the default branch)"}
-    :change-dir {:desc "Output directory (gen) or project directory (update)"
+    :change-dir {:desc "Output directory (gen) or project directory (update, answers)"
                  :alias :C
                  :default-desc "."
                  :default "."}
-    :answers-file {:desc "Answers file, relative to the project directory"
-                   :default template/default-answers-file}
+    :answers-file {:desc "gen, update: keep the answers record in this file instead of the state directory"}
+    :answers-from {:desc "update: read the answers record from this file (for example the record of the old directory) and save it for this directory"}
+    :all {:desc "answers: print the path of every record" :coerce :boolean}
     :force {:desc "gen: overwrite existing files" :coerce :boolean}
     :dry-run {:desc "Print what would be written or run, change nothing" :coerce :boolean}
     :skip-tasks {:desc "gen: do not run the template's tasks" :coerce :boolean}
@@ -69,12 +102,16 @@
     ["Usage:"
      "  cljgen list [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]"
      "  cljgen gen --template NAME [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]"
-     "             [-C DIR] [--force] [--dry-run] [--skip-tasks] ['{:param value}']"
-     "  cljgen update [-C DIR] [--rev REV] [--allow-dirty] [--dry-run] [--run-tasks] ['{:param value}']"
+     "             [-C DIR] [--answers-file FILE] [--force] [--dry-run] [--skip-tasks] ['{:param value}']"
+     "  cljgen update [-C DIR] [--template NAME] [--answers-file FILE | --answers-from FILE]"
+     "                [--rev REV] [--allow-dirty] [--dry-run] [--run-tasks] ['{:param value}']"
+     "  cljgen answers [-C DIR] [--template NAME] | --all"
+     ""
+     "Answers records live in $CLJGEN_STATE_DIR, else $XDG_STATE_HOME/cljgen, else ~/.local/state/cljgen."
      ""
      "Options:"
      (cli/format-opts (assoc cli-spec :order [:template :config-dir :repo :rev :change-dir :answers-file
-                                              :force :dry-run :skip-tasks :run-tasks :allow-dirty :help]))]))
+                                              :answers-from :all :force :dry-run :skip-tasks :run-tasks :allow-dirty :help]))]))
 
 
 (defn- parse-params
@@ -94,11 +131,13 @@
   (try
     (let [{:keys [opts args]} (cli/parse-args raw-args (assoc cli-spec :restrict true))
           [cmd & args] args
-          home (or (System/getenv "HOME") (str (fs/home)))
+          home (or *home* (System/getenv "HOME") (str (fs/home)))
           opts (assoc opts
                       :config-dir (or (:config-dir opts)
                                       (when-not (:repo opts) (str (fs/path home ".config" "cljgen"))))
-                      :cache-dir (or *cache-dir* (git/default-cache-dir)))]
+                      :cache-dir (or *cache-dir* (git/default-cache-dir))
+                      :home home
+                      :state-dir (str (fs/absolutize (or *state-dir* (store/default-state-dir home)))))]
       (cond
         (or (:help opts) (= "help" cmd))
         (do (println (help)) 0)
@@ -120,8 +159,13 @@
                                :project-dir (:change-dir opts)
                                :params (parse-params args)))
 
+        (= "answers" cmd)
+        (do (when (seq args)
+              (throw (ex-info "answers takes no parameters" {})))
+            (show-answers opts))
+
         :else
-        (throw (ex-info (format "Unknown command %s; use gen, update or list (see cljgen --help)"
+        (throw (ex-info (format "Unknown command %s; use gen, update, answers or list (see cljgen --help)"
                                 (pr-str cmd))
                         {}))))
     (catch clojure.lang.ExceptionInfo e

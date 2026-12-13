@@ -30,7 +30,10 @@
 
 (def config-file ".cljgen.yml")
 
-(def default-answers-file ".cljgen-answers.edn")
+(def legacy-answers-file
+  "Written into generated directories by older cljgen versions; ignored at
+  the root of a template so such a directory can still be a template."
+  ".cljgen-answers.edn")
 
 
 ;; .cljgen.yml
@@ -222,7 +225,7 @@
   (->> (file-seq (fs/file template-dir))
        (filter #(fs/regular-file? %))
        (map #(string/join "/" (map str (fs/relativize template-dir %))))
-       (remove #(or (#{config-file default-answers-file} %)
+       (remove #(or (#{config-file legacy-answers-file} %)
                     (some #{".git"} (string/split % #"/"))))
        sort))
 

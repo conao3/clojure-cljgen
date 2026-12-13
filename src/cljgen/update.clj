@@ -5,6 +5,7 @@
     [cljgen.gen :as gen]
     [cljgen.git :as git]
     [cljgen.source :as source]
+    [cljgen.store :as store]
     [cljgen.template :as template]
     [clojure.string :as string])
   (:import
@@ -178,13 +179,69 @@
                       {})))))
 
 
+(defn- missing-record
+  [project-dir dir templates template]
+  (let [legacy (fs/path project-dir template/legacy-answers-file)]
+    (ex-info
+      (str (if template
+             (format "No answers recorded for %s and template %s (looked in %s%s)"
+                     project-dir template dir
+                     (if (seq templates) (str "; recorded templates: " (string/join ", " templates)) ""))
+             (format "No answers recorded for %s (looked in %s)" project-dir dir))
+           "."
+           (when (fs/regular-file? legacy)
+             (format "\n%s was written by an older cljgen and is not read; import it with `cljgen update --answers-from %s`, then delete it."
+                     legacy legacy))
+           "\nGenerate the project with `cljgen gen`. If it was moved or renamed, find the record of its old directory"
+           " with `cljgen answers --all` and run `cljgen update --answers-from <record>`, which saves it for this directory.")
+      {})))
+
+
+(defn- find-record
+  "Return `{:record :from <file read> :to <file to write>}` for `update`."
+  [{:keys [project-dir template answers-file answers-from state-dir home] :as opts}]
+  (when (and answers-file answers-from)
+    (throw (ex-info "Pass either --answers-file or --answers-from, not both" {})))
+  (let [{:keys [from to]}
+        (cond
+          answers-file
+          (let [f (fs/absolutize answers-file)] {:from f :to f})
+
+          answers-from
+          {:from (fs/absolutize answers-from)}
+
+          :else
+          (let [key (store/project-key home project-dir)
+                {:keys [dir paths]} (store/project-records state-dir key)
+                templates (mapv store/record-template paths)
+                selected (if template
+                           (filter #(= template (store/record-template %)) paths)
+                           paths)]
+            (cond
+              (empty? selected)
+              (throw (missing-record project-dir dir templates template))
+
+              (next selected)
+              (throw (ex-info (format "%s has answers recorded for several templates (%s); choose one with --template"
+                                      project-dir (string/join ", " templates))
+                              {}))
+
+              :else
+              (let [f (fs/path (first selected))] {:from f :to f}))))
+        record (source/read-answers from)]
+    (when (and template (not= template (:template record)))
+      (throw (ex-info (format "%s records template %s, not %s" from (pr-str (:template record)) template) {})))
+    {:record record
+     :from from
+     :to (or to (gen/record-file (dissoc opts :answers-file) project-dir (:template record)))}))
+
+
 (defn update!
   "Update the project in `project-dir`.  Returns the exit code: 0 when
   merged cleanly, 1 when conflicts are left in the files."
-  [{:keys [project-dir answers-file repo rev params allow-dirty dry-run run-tasks cache-dir]}]
+  [{:keys [project-dir repo rev params allow-dirty dry-run run-tasks cache-dir] :as opts}]
   (let [project-dir (str (fs/absolutize project-dir))
-        answers-path (fs/path project-dir answers-file)
-        record (source/read-answers answers-path)]
+        {:keys [record from to]} (find-record (assoc opts :project-dir project-dir))]
     (when-not (:repo record)
       (throw (ex-info (format "%s cannot be updated: it was generated from %s, and %s. Generate it with --repo, or from a committed template in a git checkout, to record a revision."
                               project-dir (:path record) (or (:not-updatable record) "no git revision was recorded"))
@@ -198,11 +255,10 @@
           base-src (source/export-template r base-sha (:path record))
           theirs-src (source/export-template r target-sha (:path record))]
       (try
-        (let [base (gen/render-template (:dir base-src) (:answers record) builtins answers-file
-                                        {:quiet? true})
+        (let [base (gen/render-template (:dir base-src) (:answers record) builtins {:quiet? true})
               theirs (gen/render-template (:dir theirs-src)
                                           (merge (:answers record) (template/canonical-params params))
-                                          builtins answers-file {})
+                                          builtins {})
               labels ["local"
                       (str "base " (source/short-sha base-sha))
                       (str "template " (source/short-sha target-sha))]
@@ -212,15 +268,16 @@
             (println (describe action)))
           (when-not dry-run
             (apply! project-dir actions)
-            (gen/write-file! answers-path
-                             (.getBytes ^String (source/answers-edn
-                                                  (assoc record
-                                                         :repo (:repo r)
-                                                         :revision target-sha
-                                                         :builtins builtins
-                                                         :answers (:answers theirs)))
-                                        "UTF-8")
-                             nil))
+            (source/write-answers! to (assoc record
+                                             :repo (:repo r)
+                                             :revision target-sha
+                                             :builtins builtins
+                                             :answers (:answers theirs)))
+            (when (not= from to)
+              (source/warn (format "recorded the answers in %s; %s is no longer used and can be deleted"
+                                   to from))))
+          (when (and dry-run (not= from to))
+            (source/warn (str "would record the answers in " to)))
           (when run-tasks
             (if dry-run
               (doseq [task (:tasks theirs)] (println "run" (:display task)))

@@ -6,6 +6,7 @@ check: test
 	mkdir -p .claude-dev/scratch; \
 	tmp=$$(mktemp -d "$$PWD/.claude-dev/scratch/cljgen.XXXXXXXX"); \
 	trap 'rm -rf "$$tmp"' EXIT; \
+	export CLJGEN_STATE_DIR="$$tmp/state"; \
 	cli=$$(nix build --no-link --print-out-paths .)/bin/cljgen; \
 	mkdir -p "$$tmp/home/.config"; \
 	ln -s "$$PWD/sample" "$$tmp/home/.config/cljgen"; \
@@ -19,7 +20,8 @@ check: test
 	(cd "$$tmp/project"; \
 	 test -f src/demo_cli/core.clj; \
 	 test -f test/demo_cli/core_test.clj; \
-	 test -f .cljgen-answers.edn; \
+	 test ! -e .cljgen-answers.edn; \
+	 HOME="$$tmp/home" "$$cli" answers | grep -F ':template "project/clojure"'; \
 	 git init -q; \
 	 git add -f .; \
 	 nix develop --command make check); \

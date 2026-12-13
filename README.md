@@ -41,11 +41,11 @@ cljgen list --repo https://github.com/conao3/clojure-cljgen --config-dir sample
 Generate files from a template:
 
 ```bash
-cljgen gen --template <name> [source options] [-C <dir>] [--force] [--dry-run] [--skip-tasks] ['<EDN map>']
+cljgen gen --template <name> [source options] [-C <dir>] [--answers-file <path>] [--force] [--dry-run] [--skip-tasks] ['<EDN map>']
 cljgen gen --template project/clojure -C demo-cli '{:repo-name "demo-cli"}'
 ```
 
-`gen` renders every file in memory first. It writes nothing if any file fails to render, a parameter is missing, or any output file already exists. The error lists the files that exist; `--force` overwrites them. `--dry-run` prints the `write` and `run` lines and changes nothing. After writing, `gen` writes the [answers file](#the-answers-file) and runs the template's [tasks](#tasks) in the output directory; `--skip-tasks` skips them.
+`gen` renders every file in memory first. It writes nothing if any file fails to render, a parameter is missing, or any output file already exists. The error lists the files that exist; `--force` overwrites them. `--dry-run` prints the `write` and `run` lines and changes nothing. After writing, `gen` saves an [answers record](#answers-records) in the state directory (never in the output directory) and runs the template's [tasks](#tasks) in the output directory; `--skip-tasks` skips them. A dry run saves no record.
 
 Template parameters are one EDN map. Inside templates, each EDN key becomes a snake_case variable: `-` in the key name is replaced with `_`, at every level of nested maps. `{:repo-name "cljgen" :deps [{:artifact-id "a"}]}` gives `repo_name` and `deps[0].artifact_id`. `:repo-name` and `:repo_name` name the same parameter, so passing both is an error.
 
@@ -58,9 +58,10 @@ cd demo-cli
 cljgen update                          # to the latest commit of the template's default branch
 cljgen update --rev v2                 # to a branch, tag or commit
 cljgen update '{:license "Apache-2.0"}'  # change or add parameters
+cljgen update --template project/clojure  # when several templates were generated here
 ```
 
-`update` reads the [answers file](#the-answers-file) and renders the template twice: once at the recorded revision with the recorded answers (base), and once at the target revision with the recorded answers plus the parameters given on the command line (theirs). A parameter the new revision declares that has no recorded answer takes its default, or `update` fails and names it. `update` then merges each file three ways into the project (ours):
+`update` reads the [answers record](#answers-records) of the project directory and renders the template twice: once at the recorded revision with the recorded answers (base), and once at the target revision with the recorded answers plus the parameters given on the command line (theirs). A parameter the new revision declares that has no recorded answer takes its default, or `update` fails and names it. `update` then merges each file three ways into the project (ours):
 
 | Case | Result |
 |------|--------|
@@ -75,24 +76,38 @@ cljgen update '{:license "Apache-2.0"}'  # change or add parameters
 
 Files are matched by their path in the template, so a parameter change that renames `src/{{ name }}.clj` moves the file and keeps its local edits.
 
-The answers file stores every answer, including the defaults resolved at generation time. A later change to a default in `.cljgen.yml`, or a default computed from another parameter (`package-name` from `repo-name`), does not change the project on update; pass the new value explicitly, for example `cljgen update '{:repo-name "new" :package-name "new"}'`.
+The record stores every answer, including the defaults resolved at generation time. A later change to a default in `.cljgen.yml`, or a default computed from another parameter (`package-name` from `repo-name`), does not change the project on update; pass the new value explicitly, for example `cljgen update '{:repo-name "new" :package-name "new"}'`.
 
 `update` refuses to run when the project has uncommitted or untracked changes, or is not in a git worktree, so the result can be reviewed with `git diff` and undone. `--allow-dirty` skips this check. `--dry-run` prints the planned changes, exits 1 if there would be conflicts, and changes nothing.
 
-After merging, `update` records the new revision and answers in the answers file, also when there are conflicts: resolve the markers, then commit. Running `update` again from the old revision would redo the merge and conflict again on the hunks already resolved. When there are conflicts, `update` lists the files on stderr and exits 1.
+After merging, `update` saves the new revision and answers in the record, also when there are conflicts: resolve the markers, then commit. Running `update` again from the old revision would redo the merge and conflict again on the hunks already resolved. When there are conflicts, `update` lists the files on stderr and exits 1.
+
+The record is outside the project, so undoing an update with git (`git checkout -- .`, `git reset`) does not restore the old revision in the record, and the next `update` changes nothing. To redo the update, set `:revision` back to the old commit in the record file (`cljgen answers` prints its path).
 
 Tasks do not run on update by default, because they usually create files once (a banner, a lockfile) and later runs would overwrite the local versions. `--run-tasks` runs the new revision's tasks after merging.
+
+#### `answers`
+
+Print the answers records of a directory, each preceded by its path as an EDN comment, or the paths of every record:
+
+```bash
+cljgen answers                         # records of the current directory
+cljgen answers -C ~/ghq/github.com/conao3/foo.el --template project/elisp
+cljgen answers --all                   # every record path, one per line
+```
 
 ### Options
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `--template <name>` | (required for `gen`) | Template name, as printed by `list` |
+| `--template <name>` | (required for `gen`) | Template name, as printed by `list`. With `update` and `answers`, the record to use when several templates were generated into the directory |
 | `--config-dir <dir>` | `~/.config/cljgen` | Directory that contains `templates/`. With `--repo`, a path inside the repository (default: its root) |
 | `--repo <url-or-path>` | - | Git repository to read templates from. With `update`, replaces the recorded repository (for example after it moved) |
 | `--rev <rev>` | Latest commit of the default branch | Branch, tag or commit of `--repo` (`gen`, `list`) or the target revision (`update`) |
-| `-C, --change-dir <dir>` | `.` | Output directory (`gen`) or project directory (`update`) |
-| `--answers-file <path>` | `.cljgen-answers.edn` | Answers file, relative to the project directory. Use a different name to apply several templates to one project |
+| `-C, --change-dir <dir>` | `.` | Output directory (`gen`) or project directory (`update`, `answers`) |
+| `--answers-file <path>` | - | `gen`, `update`: read and write the answers record in this file (relative to the current directory) instead of the state directory. `gen` refuses to overwrite it without `--force` |
+| `--answers-from <path>` | - | `update`: read the answers record from this file and save the updated record for the project directory, for example after the project [moved](#moved-or-renamed-projects) |
+| `--all` | - | `answers`: print the path of every record |
 | `--force` | - | `gen`: overwrite existing files |
 | `--dry-run` | - | Print what would be written or run; change nothing |
 | `--skip-tasks` | - | `gen`: do not run tasks |
@@ -113,9 +128,18 @@ cljgen gen --repo https://github.com/conao3/clojure-cljgen --config-dir sample \
   --template project/clojure -C demo-cli '{:repo-name "demo-cli"}'
 ```
 
-### The Answers File
+### Answers Records
 
-`gen` writes `.cljgen-answers.edn` into the generated directory. It is not part of the template: a file with this name at the root of a template is ignored. Commit it with the project:
+`gen` saves the template source and the answers in an answers record, and `update` reads it. Records live in the state directory, never in the generated directory: `$CLJGEN_STATE_DIR`, else `$XDG_STATE_HOME/cljgen`, else `~/.local/state/cljgen`.
+
+Each record is one file per generated directory and template. The directory is canonicalized (symbolic links resolved). Inside `$HOME` it is keyed by its path relative to `$HOME`, so records can be copied between hosts with the same layout; elsewhere by its absolute path:
+
+| Directory | Template | Record |
+|-----------|----------|--------|
+| `~/ghq/github.com/conao3/foo.el` | `project/elisp` | `<state>/answers/home/ghq/github.com/conao3/foo.el/project%2Felisp.edn` |
+| `/srv/demo` | `file/readme` | `<state>/answers/abs/srv/demo/file%2Freadme.edn` |
+
+`/` in a template name is written `%2F` (and `%` is written `%25`). Several templates generated into one directory get one record each; `update` and `answers` then need `--template` to choose one. Generating a template into a directory again replaces its record.
 
 ```clojure
 ;; Written by cljgen; `cljgen update` reads it to merge template changes.
@@ -137,6 +161,21 @@ cljgen gen --repo https://github.com/conao3/clojure-cljgen --config-dir sample \
 | `:not-updatable` | Why `update` is not possible, when `:repo` is `nil` |
 | `:builtins` | [Built-in variables](#built-in-variables) at generation time; `update` reuses them |
 | `:answers` | Every parameter used, including defaults, as EDN |
+
+`--answers-file <path>` keeps the record of `gen` and `update` in a file of your choice instead.
+
+If `update` finds no record for the directory, it fails and prints the record directory it looked in. A `.cljgen-answers.edn` in the project, written by older cljgen versions, is not read; the error names it so it can be imported with `--answers-from`, after which the file can be deleted. A `.cljgen-answers.edn` at the root of a template is not a template file.
+
+#### Moved or Renamed Projects
+
+A record is keyed by the directory the project was generated into. After moving or renaming the project, `update` finds no record. Find the old record with `cljgen answers --all` and pass it once:
+
+```bash
+cd ~/ghq/github.com/conao3/new-name
+cljgen update --answers-from ~/.local/state/cljgen/answers/home/ghq/github.com/conao3/old-name/project%2Fclojure.edn
+```
+
+`update` saves the updated record for the new directory; later runs need no option. The old record is left in place and can be deleted.
 
 ## Configuration
 
@@ -200,7 +239,7 @@ Unknown keys are errors.
 | `cljgen.year` | Current year, for example `2026` (license headers) |
 | `cljgen.date` | Current date, ISO 8601 (`2026-12-12`) |
 
-They are recorded in the answers file at generation time, and `update` renders both revisions with the recorded values, so a copyright year does not change on update. `cljgen` is therefore not a valid parameter name.
+They are kept in the answers record at generation time, and `update` renders both revisions with the recorded values, so a copyright year does not change on update. `cljgen` is therefore not a valid parameter name.
 
 ### Template Syntax
 
@@ -261,7 +300,7 @@ nix develop --command make check
 nix run .
 ```
 
-Commit the project, including `.cljgen-answers.edn`. When the template changes later, run `cljgen update` in `demo-cli`.
+Commit the project. When the template changes later, run `cljgen update` in `demo-cli`.
 
 The [Clojure template](sample/templates/project/clojure) uses JDK 25, Clojure CLI and Kaocha. The namespace `demo-cli.core` lives in `src/demo_cli/core.clj`. The test checks that the program prints `Hello, world!`. Both Nix and Clojure dependencies have lockfiles.
 

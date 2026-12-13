@@ -96,7 +96,7 @@
                 (t/is (= "remove me too\nlocal\n" (u/slurp-in project "obsolete-edited.txt")))
                 (t/is (string/includes? out "keep obsolete-edited.txt")))
               (t/testing "the answers file records v2 and the new default"
-                (let [answers (source/read-answers (fs/path project ".cljgen-answers.edn"))]
+                (let [answers (u/answers cache project "proj")]
                   (t/is (= v2 (:revision answers)))
                   (t/is (= {:name "demo" :license "MIT"} (:answers answers)))))))
 
@@ -116,14 +116,14 @@
               (t/is (not (fs/exists? (fs/path project "src/demo.txt"))))
               (t/is (= "# renamed\n\nintro\nLocal note.\n\n## Usage\n\nusage text\n\n## License\n\nMIT\n"
                        (u/slurp-in project "README.md")))
-              (t/is (= "renamed" (get-in (source/read-answers (fs/path project ".cljgen-answers.edn"))
+              (t/is (= "renamed" (get-in (u/answers cache project "proj")
                                          [:answers :name])))))
           (u/commit! project "rename")
 
           (u/write! tdir {".cljgen.yml" "args:\n  - name\n  - name: license\n    default: MIT\n  - name: owner\n    description: GitHub owner\n"
                           "OWNERS" "{{ owner }}\n"})
           (let [v3 (u/commit! repo "v3")
-                answers #(source/read-answers (fs/path project ".cljgen-answers.edn"))]
+                answers #(u/answers cache project "proj")]
             (t/testing "a new parameter without default fails with its name and changes nothing"
               (let [{:keys [exit err]} (update)]
                 (t/is (= 1 exit))
@@ -155,10 +155,22 @@
             (let [{:keys [exit err]} (u/cli cache "update" "-C" (str project))]
               (t/is (= 1 exit))
               (t/is (re-find #"cannot be updated: it was generated from .*not in a git repository" err)))))
-        (t/testing "a directory without an answers file is not a generated project"
+        (t/testing "a directory without a record says where it looked and how to proceed"
           (let [{:keys [exit err]} (u/cli cache "update" "-C" (str dir))]
             (t/is (= 1 exit))
-            (t/is (re-find #"\.cljgen-answers\.edn not found" err))))
+            (t/is (string/includes? err (str "No answers recorded for " dir " (looked in "
+                                             (fs/path (u/state-dir cache) "answers" "abs"))))
+            (t/is (string/includes? err "cljgen update --answers-from <record>"))
+            (t/is (not (string/includes? err "older cljgen")))))
+        (t/testing "a legacy answers file in the project is mentioned but not read"
+          (let [project (fs/path dir "legacy")
+                legacy (fs/path project ".cljgen-answers.edn")]
+            (u/write! project {".cljgen-answers.edn" "{:template \"t\" :repo nil :path \"/x\" :answers {}}"})
+            (let [{:keys [exit err]} (u/cli cache "update" "-C" (str project))]
+              (t/is (= 1 exit))
+              (t/is (string/includes? err "No answers recorded for"))
+              (t/is (string/includes? err (str legacy " was written by an older cljgen and is not read")))
+              (t/is (string/includes? err (str "cljgen update --answers-from " legacy))))))
         (t/testing "a project outside git is refused unless --allow-dirty"
           (u/init-repo! config-dir)
           (u/commit! config-dir "template")
@@ -168,3 +180,87 @@
               (t/is (= 1 exit))
               (t/is (re-find #"not in a git worktree" err)))
             (t/is (= 0 (:exit (u/cli cache "update" "-C" (str project) "--allow-dirty"))))))))))
+
+
+(t/deftest update-records-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [cache (fs/path dir "cache")
+            config-dir (fs/path dir "config")
+            project (fs/path dir "project")
+            moved (fs/path dir "moved")
+            gen (fn [template out & args]
+                  (apply u/cli cache "gen" "--config-dir" (str config-dir) "--template" template "-C" (str out) args))]
+        (u/init-repo! config-dir)
+        (u/write! (fs/path config-dir "templates") {"a/.cljgen.yml" "args:\n  - name\n"
+                                                    "a/a.txt" "{{ name }} v1\n"
+                                                    "b/.cljgen.yml" ""
+                                                    "b/b.txt" "b v1\n"})
+        (u/commit! config-dir "v1")
+        (t/is (= 0 (:exit (gen "a" project "{:name \"p\"}"))))
+        (t/is (= 0 (:exit (gen "b" project))))
+        (u/init-repo! project)
+        (u/commit! project "generate")
+        (u/write! (fs/path config-dir "templates") {"a/a.txt" "{{ name }} v2\n"})
+        (let [v2 (u/commit! config-dir "v2")]
+          (t/testing "with records of several templates, update needs --template"
+            (let [{:keys [exit err]} (u/cli cache "update" "-C" (str project))]
+              (t/is (= 1 exit))
+              (t/is (string/includes? err "several templates (a, b); choose one with --template"))))
+
+          (t/testing "--template chooses the record"
+            (let [{:keys [exit]} (u/cli cache "update" "-C" (str project) "--template" "a")]
+              (t/is (= 0 exit))
+              (t/is (= "p v2\n" (u/slurp-in project "a.txt")))
+              (t/is (= v2 (:revision (u/answers cache project "a"))))
+              (t/is (= #{"a.txt" "b.txt"} (u/tree project)))
+              (u/commit! project "update a")))
+
+          (t/testing "an unknown --template lists the recorded ones"
+            (let [{:keys [exit err]} (u/cli cache "update" "-C" (str project) "--template" "c")]
+              (t/is (= 1 exit))
+              (t/is (string/includes? err "and template c (looked in "))
+              (t/is (string/includes? err "recorded templates: a, b"))))
+
+          (u/write! (fs/path config-dir "templates") {"a/a.txt" "{{ name }} v3\n"})
+          (let [v3 (u/commit! config-dir "v3")
+                old-record (u/record-path cache project "a")]
+            (fs/move project moved)
+
+            (t/testing "a moved project has no record under its new directory"
+              (let [{:keys [exit err]} (u/cli cache "update" "-C" (str moved) "--template" "a")]
+                (t/is (= 1 exit))
+                (t/is (string/includes? err (str "No answers recorded for " moved)))))
+
+            (t/testing "--answers-from --dry-run writes no state"
+              (let [{:keys [exit err]} (u/cli cache "update" "-C" (str moved) "--answers-from" (str old-record)
+                                              "--dry-run")]
+                (t/is (= 0 exit))
+                (t/is (string/includes? err (str "would record the answers in " (u/record-path cache moved "a"))))
+                (t/is (not (fs/exists? (u/record-path cache moved "a"))))
+                (t/is (= "p v2\n" (u/slurp-in moved "a.txt")))))
+
+            (t/testing "--answers-from reads the old record and saves it for the new directory"
+              (let [{:keys [exit err]} (u/cli cache "update" "-C" (str moved) "--answers-from" (str old-record))]
+                (t/is (= 0 exit))
+                (t/is (= "p v3\n" (u/slurp-in moved "a.txt")))
+                (t/is (= v3 (:revision (u/answers cache moved "a"))))
+                (t/is (= v2 (:revision (source/read-answers old-record))) "the old record is left alone")
+                (t/is (string/includes? err (str old-record " is no longer used")))
+                (u/commit! moved "update a")
+                (t/is (= 0 (:exit (u/cli cache "update" "-C" (str moved) "--template" "a"))))))))
+
+        (t/testing "--answers-file reads and writes that file"
+          (let [project2 (fs/path dir "project2")
+                file (fs/path dir "records" "p2.edn")]
+            (t/is (= 0 (:exit (gen "a" project2 "--answers-file" (str file) "{:name \"q\"}"))))
+            (u/init-repo! project2)
+            (u/commit! project2 "generate")
+            (u/write! (fs/path config-dir "templates") {"a/a.txt" "{{ name }} v4\n"})
+            (let [v4 (u/commit! config-dir "v4")
+                  {:keys [exit]} (u/cli cache "update" "-C" (str project2) "--answers-file" (str file))]
+              (t/is (= 0 exit))
+              (t/is (= "q v4\n" (u/slurp-in project2 "a.txt")))
+              (t/is (= v4 (:revision (source/read-answers file))))
+              (t/is (not (fs/exists? (u/record-path cache project2 "a"))))
+              (t/is (= #{"a.txt"} (u/tree project2))))))))))

@@ -3,6 +3,8 @@
     [babashka.fs :as fs]
     [cljgen.git :as git]
     [cljgen.main :as main]
+    [cljgen.source :as source]
+    [cljgen.store :as store]
     [clojure.string :as string]))
 
 
@@ -49,15 +51,57 @@
   (git! dir "init" "-q"))
 
 
+(def ^:dynamic *home*
+  "Home directory for `cli`; nil means `home` next to the cache directory."
+  nil)
+
+
+(defn state-dir
+  "The state directory `cli` uses with `cache-dir`: `state` next to it."
+  [cache-dir]
+  (str (fs/path (fs/parent cache-dir) "state")))
+
+
+(defn home-dir
+  [cache-dir]
+  (str (or *home* (fs/path (fs/parent cache-dir) "home"))))
+
+
 (defn cli
-  "Run the CLI in-process with `cache-dir` for fetched repositories.
+  "Run the CLI in-process with `cache-dir` for fetched repositories, and
+  `state-dir` and `home-dir` of it, so tests never use the real ones.
   Returns `{:exit :out :err}`."
   [cache-dir & args]
   (let [err (java.io.StringWriter.)
         out (java.io.StringWriter.)
-        exit (binding [*out* out *err* err main/*cache-dir* (str cache-dir)]
+        exit (binding [*out* out *err* err
+                       main/*cache-dir* (str cache-dir)
+                       main/*state-dir* (state-dir cache-dir)
+                       main/*home* (home-dir cache-dir)]
                (main/run args))]
     {:exit exit :out (str out) :err (str err)}))
+
+
+(defn record-path
+  "Path of the stored answers record of `template` generated into `project`."
+  [cache-dir project template]
+  (store/record-path (state-dir cache-dir) (store/project-key (home-dir cache-dir) project) template))
+
+
+(defn answers
+  "Read the stored answers record of `template` generated into `project`."
+  [cache-dir project template]
+  (source/read-answers (record-path cache-dir project template)))
+
+
+(defn tree
+  "Relative paths of the regular files under `dir`, without .git."
+  [dir]
+  (->> (file-seq (fs/file dir))
+       (filter #(fs/regular-file? %))
+       (map #(string/join "/" (map str (fs/relativize dir %))))
+       (remove #(string/starts-with? % ".git/"))
+       set))
 
 
 (defn slurp-in
