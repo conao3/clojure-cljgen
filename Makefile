@@ -11,11 +11,14 @@ check: test
 	ln -s "$$PWD/sample" "$$tmp/home/.config/cljgen"; \
 	HOME="$$tmp/home" "$$cli" list | grep -Fx project/clojure; \
 	"$$cli" list --config-dir sample | grep -Fx project/clojure; \
+	test/e2e-update.sh "$$cli"; \
 	if "$$cli" gen --config-dir "$$tmp/empty" --template project/clojure -C "$$tmp/missing" '{}'; then exit 1; fi; \
 	HOME="$$tmp/home" "$$cli" gen --template project/clojure -C "$$tmp/project" '{:repo-name "demo-cli"}'; \
+	if "$$cli" gen --config-dir sample --template project/clojure -C "$$tmp/project" '{:repo-name "demo-cli"}'; then exit 1; fi; \
 	cd "$$tmp/project"; \
 	test -f src/demo_cli/core.clj; \
 	test -f test/demo_cli/core_test.clj; \
+	test -f .cljgen-answers.edn; \
 	git init -q; \
 	git add -f .; \
 	nix develop --command make check
