@@ -20,14 +20,20 @@ With Nix and flakes enabled, run `nix run github:conao3/clojure-cljgen -- list` 
 
 ## Usage
 
+Every command is non-interactive. Results go to stdout, one line per file or command (`write README.md`, `run git init`, `update Makefile`, `conflict src/a.clj: ...`). Warnings and errors go to stderr as `cljgen: ...`. The exit code is 0 on success and 1 on an error or an update conflict.
+
+`git` must be on `PATH` to generate from a git repository and to update. Generating from a plain directory does not need it.
+
 ### Commands
 
 #### `list`
 
-List all available template names:
+List the template names, one per line:
 
 ```bash
-cljgen list
+cljgen list                                  # ~/.config/cljgen/templates
+cljgen list --config-dir sample              # ./sample/templates
+cljgen list --repo https://github.com/conao3/clojure-cljgen --config-dir sample
 ```
 
 #### `gen`
@@ -35,32 +41,100 @@ cljgen list
 Generate files from a template:
 
 ```bash
-cljgen gen --template <template-name> [options] [params]
+cljgen gen --template <name> [source options] [-C <dir>] [--force] [--dry-run] [--skip-tasks] ['<EDN map>']
+cljgen gen --template project/clojure -C demo-cli '{:repo-name "demo-cli"}'
 ```
 
-**Options:**
+`gen` renders every file in memory first. It writes nothing if any file fails to render, a parameter is missing, or any output file already exists. The error lists the files that exist; `--force` overwrites them. `--dry-run` prints the `write` and `run` lines and changes nothing. After writing, `gen` writes the [answers file](#the-answers-file) and runs the template's [tasks](#tasks) in the output directory; `--skip-tasks` skips them.
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `--template <template>` | (required) | Template name to generate |
-| `-C, --change-dir <dir>` | Current directory | Base directory for generated output |
+Template parameters are one EDN map. Inside templates, each EDN key becomes a snake_case variable: `-` in the key name is replaced with `_`, at every level of nested maps. `{:repo-name "cljgen" :deps [{:artifact-id "a"}]}` gives `repo_name` and `deps[0].artifact_id`. `:repo-name` and `:repo_name` name the same parameter, so passing both is an error.
 
-**Parameters:**
+#### `update`
 
-Pass template parameters using EDN syntax:
+Merge the changes of a template into a project generated from it, like `copier update`:
 
 ```bash
-cljgen gen --template project/clojure '{:repo-name "cljgen"}'
+cd demo-cli
+cljgen update                          # to the latest commit of the template's default branch
+cljgen update --rev v2                 # to a branch, tag or commit
+cljgen update '{:license "Apache-2.0"}'  # change or add parameters
 ```
 
-Inside templates, each EDN key becomes a snake_case variable: `-` in the key name is replaced with `_`, at every level of nested maps. `{:repo-name "cljgen" :deps [{:artifact-id "a"}]}` gives `repo_name` and `deps[0].artifact_id`. Two keys that map to the same variable, such as `:repo-name` and `:repo_name`, are an error.
+`update` reads the [answers file](#the-answers-file) and renders the template twice: once at the recorded revision with the recorded answers (base), and once at the target revision with the recorded answers plus the parameters given on the command line (theirs). A parameter the new revision declares that has no recorded answer takes its default, or `update` fails and names it. `update` then merges each file three ways into the project (ours):
 
-### Global Options
+| Case | Result |
+|------|--------|
+| Changed only in the template | The template version is written |
+| Changed only locally | The local version is kept |
+| Changed on both sides | `git merge-file` merges it; overlapping changes get conflict markers (`<<<<<<< local`, `>>>>>>> template <sha>`, in diff3 style if git's `merge.conflictStyle` says so) |
+| Binary file changed on both sides | The local version is kept and reported as a conflict |
+| Added by the template | Written; if a different file already exists there, it is merged as a conflict |
+| Removed by the template | Deleted if unchanged locally; otherwise kept and reported as `keep` |
+| Deleted locally, changed in the template | The template version is written and reported as a conflict |
+| Output path changed (for example by a parameter that appears in a path) | The merged file moves to the new path |
+
+Files are matched by their path in the template, so a parameter change that renames `src/{{ name }}.clj` moves the file and keeps its local edits.
+
+`update` refuses to run when the project has uncommitted or untracked changes, or is not in a git worktree, so the result can be reviewed with `git diff` and undone. `--allow-dirty` skips this check. `--dry-run` prints the planned changes, exits 1 if there would be conflicts, and changes nothing.
+
+After merging, `update` records the new revision and answers in the answers file, also when there are conflicts: resolve the markers, then commit. Running `update` again from the old revision would redo the merge and conflict again on the hunks already resolved. When there are conflicts, `update` lists the files on stderr and exits 1.
+
+Tasks do not run on update by default, because they usually create files once (a banner, a lockfile) and later runs would overwrite the local versions. `--run-tasks` runs the new revision's tasks after merging.
+
+### Options
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `-h, --help` | - | Show help information |
-| `--config-dir <dir>` | `~/.config/cljgen` | Configuration directory path |
+| `--template <name>` | (required for `gen`) | Template name, as printed by `list` |
+| `--config-dir <dir>` | `~/.config/cljgen` | Directory that contains `templates/`. With `--repo`, a path inside the repository (default: its root) |
+| `--repo <url-or-path>` | - | Git repository to read templates from. With `update`, replaces the recorded repository (for example after it moved) |
+| `--rev <rev>` | Latest commit of the default branch | Branch, tag or commit of `--repo` (`gen`, `list`) or the target revision (`update`) |
+| `-C, --change-dir <dir>` | `.` | Output directory (`gen`) or project directory (`update`) |
+| `--answers-file <path>` | `.cljgen-answers.edn` | Answers file, relative to the project directory. Use a different name to apply several templates to one project |
+| `--force` | - | `gen`: overwrite existing files |
+| `--dry-run` | - | Print what would be written or run; change nothing |
+| `--skip-tasks` | - | `gen`: do not run tasks |
+| `--run-tasks` | - | `update`: run tasks after merging |
+| `--allow-dirty` | - | `update`: run with uncommitted changes or outside git |
+| `-h, --help` | - | Show help |
+
+### Template Sources
+
+`update` needs the exact template revision a project was generated from, so `gen` records where the template came from:
+
+- **`--repo <url>`**: a git URL (`https://...`, `git@...`, `file://...`). cljgen fetches every branch and tag into a bare repository under `$CLJGEN_CACHE_DIR`, else `$XDG_CACHE_HOME/cljgen`, else `~/.cache/cljgen`, and renders the template from the commit. The URL is recorded.
+- **`--repo <path>`**: a local git repository, read in place. Its `HEAD` is the latest revision. The absolute path is recorded.
+- **`--config-dir <dir>`** (or the default `~/.config/cljgen`): if the template directory is committed in a git checkout and has no uncommitted or untracked changes, cljgen renders its `HEAD` commit and records the checkout and commit. Otherwise, for example for a copy installed into `~/.config/cljgen` by Home Manager (no `.git`) or a template with uncommitted edits, cljgen renders the directory as it is and records why the project cannot be updated. `update` then fails with that reason. To keep a project updatable, generate it from a git source:
+
+```bash
+cljgen gen --repo https://github.com/conao3/clojure-cljgen --config-dir sample \
+  --template project/clojure -C demo-cli '{:repo-name "demo-cli"}'
+```
+
+### The Answers File
+
+`gen` writes `.cljgen-answers.edn` into the generated directory. It is not part of the template: a file with this name at the root of a template is ignored. Commit it with the project:
+
+```clojure
+;; Written by cljgen; `cljgen update` reads it to merge template changes.
+{:template "project/clojure"
+ :repo "https://github.com/conao3/clojure-cljgen"
+ :path "sample/templates/project/clojure"
+ :revision "c4b7e40f24c79f8f803cb980d69148960dd3796b"
+ :builtins {:year 2026, :date "2026-12-12"}
+ :answers
+ {:repo-name "demo-cli"}}
+```
+
+| Key | Meaning |
+|-----|---------|
+| `:template` | Template name given to `gen` |
+| `:repo` | Git URL or local repository path; `nil` when the template was not a clean git checkout |
+| `:path` | Template directory inside the repository (or the absolute directory when `:repo` is `nil`) |
+| `:revision` | Full commit SHA the files were rendered from |
+| `:not-updatable` | Why `update` is not possible, when `:repo` is `nil` |
+| `:builtins` | [Built-in variables](#built-in-variables) at generation time; `update` reuses them |
+| `:answers` | Every parameter used, including defaults, as EDN |
 
 ## Configuration
 
@@ -81,16 +155,59 @@ The configuration directory follows this structure:
 
 - The `templates` folder is required
 - Nested directories are supported and become part of the template name
-- `.cljgen.yml` marks the root of each template. Its `args` list names the EDN parameters the template expects, in their EDN (kebab-case) form
+- `.cljgen.yml` marks the root of each template and is not copied
+
+### `.cljgen.yml`
+
+```yaml
+args:
+  - repo-name                      # required
+  - name: description
+    default: ""
+    description: One-line description of the project
+  - name: package-name
+    default: "{{ repo_name|replace('emacs-', '') }}"
+  - name: ci
+    default: true
+copy:
+  - docs/assets/**
+tasks:
+  - git init -q
+  - [placeholder-banner, --repo, "conao3/{{ repo_name }}", --name, "{{ repo_name }}",
+     --tagline, "{{ description }}", --out, docs/assets/banner.png]
+```
+
+| Key | Description |
+|-----|-------------|
+| `args` | The parameters, in their EDN (kebab-case) form. A plain name is required. A map has `name`, an optional `default` and an optional `description`. A missing parameter without a default stops `gen` with its name and description. A string default is a template that can use the parameters before it and the built-in variables; other defaults (numbers, booleans, lists, maps) are used as they are. Parameters given but not declared produce a warning |
+| `copy` | Glob patterns, relative to the template directory, of files to copy without rendering (their paths are still rendered). `*` does not cross `/`; `**` does |
+| `tasks` | Commands to run in the generated directory after `gen` writes the files, in order. A string is rendered and run with `sh -c`. A list is rendered element by element and run without a shell, so values with spaces or quotes need no quoting. Each task is printed as `run <command>` before it runs, with no stdin. If a task fails, `gen` stops with its exit code and command; files already written stay |
+
+Unknown keys are errors.
+
+### Template Files
+
+- **Text and binary files**: a file is rendered only if it is valid UTF-8 and contains no NUL byte. Any other file, such as `docs/assets/banner.png`, is copied byte for byte. Use `copy` for text files that should not be rendered.
+- **Paths**: relative paths are templates too, so `src/{{repo_name|replace("-","_")}}/core.clj` with `{:repo-name "demo-cli"}` writes `src/demo_cli/core.clj`. If a path renders to an empty string or has an empty segment, the file is skipped: `{% if ci %}.github{% endif %}/workflows/ci.yml` is only written when `ci` is true. A path that renders to `..` is an error, and so are two files that render to the same path.
+- **Executable bits** are kept.
+
+### Built-in Variables
+
+| Variable | Value |
+|----------|-------|
+| `cljgen.year` | Current year, for example `2026` (license headers) |
+| `cljgen.date` | Current date, ISO 8601 (`2026-12-12`) |
+
+They are recorded in the answers file at generation time, and `update` renders both revisions with the recorded values, so a copyright year does not change on update. `cljgen` is therefore not a valid parameter name.
 
 ### Template Syntax
 
-Templates are rendered with [Jinjava](https://github.com/HubSpot/jinjava), a Java implementation of [Jinja2](https://jinja.palletsprojects.com/en/stable/templates/). Both file contents and relative file paths are templates, so `src/{{repo_name|replace("-","_")}}/core.clj` with `{:repo-name "demo-cli"}` writes `src/demo_cli/core.clj`. The `.cljgen.yml` file is not copied.
+Templates are rendered with [Jinjava](https://github.com/HubSpot/jinjava), a Java implementation of [Jinja2](https://jinja.palletsprojects.com/en/stable/templates/).
 
 cljgen configures Jinjava for generating code:
 
 - Output is never HTML-escaped. `{{ s }}` with `a<b & "c"` writes `a<b & "c"`.
-- Every top-level variable a template uses must be passed. An undefined variable, including one inside a larger expression such as `{{ name ~ '.core' }}`, stops generation with an error that names it, and no file is written. A `nil` value counts as undefined, and `is defined` and `default` also report the variable as undefined, so pass `false` or `""` for options that are off. Jinjava has no `none` literal; write `null` instead. A missing key of a nested map fails when it is output or tested directly (`{{ opts.name }}`, `{% if opts.name %}`), but not inside a larger expression such as `{{ opts.name|default('x') }}`.
+- Every top-level variable a template uses must be passed or have a default in `.cljgen.yml`. An undefined variable, including one inside a larger expression such as `{{ name ~ '.core' }}`, stops generation with an error that names it, and no file is written. A `nil` value counts as undefined, and `is defined` and `default` also report the variable as undefined, so pass `false` or `""` for options that are off. Jinjava has no `none` literal; write `null` instead. A missing key of a nested map fails when it is output or tested directly (`{{ opts.name }}`, `{% if opts.name %}`), but not inside a larger expression such as `{{ opts.name|default('x') }}`.
 - `trim_blocks` and `lstrip_blocks` are on, so `{% ... %}` tags on their own lines leave no blank lines or indentation behind. Jinjava's `lstrip_blocks` also removes spaces and tabs just before a tag in the middle of a line: `a {% if x %}b{% endif %}` renders `ab`. Put block tags on their own lines, or write the space as `{{ ' ' }}`.
 - `{%-`, `-%}`, `{{-`, `-}}`, `{#-` and `-#}` remove the whitespace next to a tag as in Jinja2.
 - The final newline of a file is kept.
@@ -131,7 +248,7 @@ sample/templates/project/c/
 
 ### Generate a Clojure CLI
 
-From a checkout of cljgen, choose a fresh destination. The generator writes each rendered file directly and can overwrite existing files.
+From a checkout of cljgen, choose a fresh destination (`gen` refuses to overwrite existing files without `--force`):
 
 ```bash
 nix run . -- gen --config-dir sample --template project/clojure -C ./demo-cli '{:repo-name "demo-cli"}'
@@ -142,9 +259,11 @@ nix develop --command make check
 nix run .
 ```
 
+Commit the project, including `.cljgen-answers.edn`. When the template changes later, run `cljgen update` in `demo-cli`.
+
 The [Clojure template](sample/templates/project/clojure) uses JDK 25, Clojure CLI and Kaocha. The namespace `demo-cli.core` lives in `src/demo_cli/core.clj`. The test checks that the program prints `Hello, world!`. Both Nix and Clojure dependencies have lockfiles.
 
-Run `make check` from the cljgen repository root to run the unit tests (`make test`), build the native CLI, generate a temporary project and run its checks.
+Run `make check` from the cljgen repository root to run the unit tests (`make test`), build the native CLI, run the end-to-end update test (`test/e2e-update.sh`) with it, generate a temporary project and run its checks.
 
 ## License
 
