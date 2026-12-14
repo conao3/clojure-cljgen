@@ -2038,14 +2038,14 @@
       "hash": "sha256-5OPOTeIWKm8U9QjB0Nv0s9tsrBk5E+kVeAhcGLesJho="
     },
     {
-      "mvn-path": "org/yaml/snakeyaml/2.4/snakeyaml-2.4.jar",
+      "mvn-path": "org/yaml/snakeyaml/2.7/snakeyaml-2.7.jar",
       "mvn-repo": "https://repo1.maven.org/maven2/",
-      "hash": "sha256-73ea9dKand6MxwzgNB9cb3c14j7f+Whc6qnTU1m3u38="
+      "hash": "sha256-LhlOukWmfe4ZpOJy9KBLGN6AVOn1mLCUOC9trgsOS14="
     },
     {
-      "mvn-path": "org/yaml/snakeyaml/2.4/snakeyaml-2.4.pom",
+      "mvn-path": "org/yaml/snakeyaml/2.7/snakeyaml-2.7.pom",
       "mvn-repo": "https://repo1.maven.org/maven2/",
-      "hash": "sha256-4VSjIxzWzeaKq/J0/RiWTUmpwaX16e079HHprnvfCOY="
+      "hash": "sha256-Wei7/UPjVBwaPibxaMleyP7gB225Gs+k147elVCfJrQ="
     },
     {
       "mvn-path": "progrock/progrock/0.1.2/progrock-0.1.2.jar",
