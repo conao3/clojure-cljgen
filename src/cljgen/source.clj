@@ -3,6 +3,7 @@
   (:require
     [babashka.fs :as fs]
     [cljgen.git :as git]
+    [cljgen.paths :as paths]
     [clojure.edn :as edn]
     [clojure.string :as string]))
 
@@ -28,7 +29,7 @@
   [& parts]
   (let [p (.normalize ^java.nio.file.Path (apply fs/path "." parts))
         s (string/join "/" (remove #{""} (map str p)))]
-    (when (or (fs/absolute? p) (= ".." s) (string/starts-with? s "../"))
+    (when (or (some fs/absolute? parts) (fs/absolute? p) (= ".." s) (string/starts-with? s "../"))
       (throw (ex-info (format "%s is outside the repository" (string/join "/" parts)) {:path s})))
     s))
 
@@ -67,18 +68,22 @@
   file> :cleanup <fn>}`.  `:record` has `:repo`, `:path` and `:revision`, or
   `:repo nil` and the reason update will not be possible."
   [{:keys [template config-dir repo rev cache-dir]}]
-  (when (or (string/blank? template) (fs/absolute? template))
-    (throw (ex-info (str "Invalid template name: " (pr-str template)) {})))
+  (try
+    (paths/relative-path! template)
+    (catch clojure.lang.ExceptionInfo e
+      (throw (ex-info (str "Invalid template name: " (pr-str template)) {:template template} e))))
   (if repo
     (let [r (git/open-repo repo cache-dir)
           sha (git/resolve-rev r rev)
           path (template-path config-dir template)]
       (assoc (export-template r sha path)
              :record {:template template :repo (:repo r) :path path :revision sha}))
-    (let [dir (fs/path config-dir "templates" template)]
-      (when rev
-        (throw (ex-info "--rev needs --repo" {})))
-      (when-not (fs/regular-file? (fs/path dir ".cljgen.yml"))
+    (let [_ (when rev
+              (throw (ex-info "--rev needs --repo" {})))
+          root (paths/checked-path config-dir "templates" :directory)
+          dir (paths/checked-path root template :directory)
+          config (paths/checked-path dir ".cljgen.yml" :file)]
+      (when-not (fs/regular-file? config)
         (throw (ex-info (str "Template not found: " dir) {:template template})))
       (let [{:keys [repo path revision reason]} (git/local-source dir)]
         (if repo

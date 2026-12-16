@@ -13,6 +13,7 @@ check: test
 	HOME="$$tmp/home" "$$cli" list | grep -Fx project/clojure; \
 	"$$cli" list --config-dir sample | grep -Fx project/clojure; \
 	"$$cli" list --config-dir sample | grep -Fx project/elisp; \
+	"$$cli" inspect --config-dir sample --template project/clojure | grep -F ':name :repo-name'; \
 	test/e2e-update.sh "$$cli"; \
 	if "$$cli" gen --config-dir "$$tmp/empty" --template project/clojure -C "$$tmp/missing" '{}'; then exit 1; fi; \
 	HOME="$$tmp/home" "$$cli" gen --template project/clojure -C "$$tmp/project" '{:repo-name "demo-cli"}'; \

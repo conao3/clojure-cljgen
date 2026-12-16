@@ -138,3 +138,32 @@
           (spit (fs/file dir "a.edn") (source/answers-edn record))
           (t/is (= record (source/read-answers (fs/path dir "a.edn"))))
           (t/is (= record (edn/read-string (source/answers-edn record)))))))))
+
+
+(t/deftest config-validation-test
+  (t/testing "duplicate YAML keys are rejected with a config error"
+    (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"invalid YAML:.*(?s:.*)duplicate key args"
+            (template/parse-config "args: [first]\nargs: [second]\n"))))
+  (t/testing "declarations are normalized and duplicates rejected"
+    (t/is (= [{:name :repo-name}] (:args (template/parse-config "args: [repo_name]\n"))))
+    (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"duplicate arg :repo-name"
+            (template/parse-config "args: [repo_name, repo-name]\n"))))
+  (t/testing "blank and reserved argument names are rejected at parse time"
+    (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"name must not be blank"
+            (template/parse-config "args: ['']\n")))
+    (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"cljgen is reserved"
+            (template/parse-config "args: [cljgen]\n")))))
+
+
+(t/deftest render-path-validation-test
+  (u/with-temp-dir
+    (fn [dir]
+      (u/write! dir {"node" "one" "{{ folder }}/child" "two"})
+      (let [render (fn [folder config]
+                     (template/render-files dir config (template/context {:folder folder} builtins)))]
+        (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"node is a file and a parent"
+                (render "node" {})))
+        (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"Git metadata"
+                (render ".git" {})))
+        (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"invalid copy glob"
+                (render "folder" {:copy ["["]})))))))

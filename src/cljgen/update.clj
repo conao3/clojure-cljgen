@@ -4,6 +4,7 @@
     [babashka.fs :as fs]
     [cljgen.gen :as gen]
     [cljgen.git :as git]
+    [cljgen.paths :as paths]
     [cljgen.source :as source]
     [cljgen.store :as store]
     [cljgen.template :as template]
@@ -76,7 +77,8 @@
       (let [ours (read-ours bp)]
         (cond
           (nil? ours) []
-          (same? ours (:bytes base)) [{:op :delete :path bp}]
+          (and (same? ours (:bytes base)) (= (ours-exec? bp) (:exec? base)))
+          [{:op :delete :path bp}]
           :else [{:op :keep :path bp :note "removed from the template but changed locally; kept"}]))
 
       (nil? base)
@@ -95,7 +97,9 @@
             moved? (not= bp tp)
             occupied? (and moved? (some? (read-ours tp)))]
         (cond
-          (and (nil? ours) (same? (:bytes base) (:bytes theirs))) []
+          (and (nil? ours)
+               (same? (:bytes base) (:bytes theirs))
+               (= (:exec? base) (:exec? theirs))) []
 
           occupied?
           [{:op :conflict :path tp
@@ -122,6 +126,9 @@
   Returns actions `{:op :path :bytes? :exec? :from? :note?}` where `:op` is
   :add, :update, :move, :delete, :keep or :conflict."
   [project-dir base theirs labels]
+  (paths/check-directory! project-dir)
+  (doseq [relative (sort (into #{} (map :path) (concat (vals base) (vals theirs))))]
+    (paths/checked-path project-dir relative :file))
   (let [read-ours (fn [path]
                     (let [f (fs/path project-dir path)]
                       (when (fs/regular-file? f)
@@ -240,7 +247,7 @@
   "Update the project in `project-dir`.  Returns the exit code: 0 when
   merged cleanly, 1 when conflicts are left in the files."
   [{:keys [project-dir repo rev params allow-dirty dry-run run-tasks cache-dir] :as opts}]
-  (let [project-dir (str (fs/absolutize project-dir))
+  (let [project-dir (str (fs/normalize (fs/absolutize project-dir)))
         {:keys [record from to]} (find-record (assoc opts :project-dir project-dir))]
     (when-not (:repo record)
       (throw (ex-info (format "%s cannot be updated: it was generated from %s, and %s. Generate it with --repo, or from a committed template in a git checkout, to record a revision."
@@ -253,7 +260,11 @@
           target-sha (git/resolve-rev r rev)
           builtins (or (:builtins record) (template/builtins))
           base-src (source/export-template r base-sha (:path record))
-          theirs-src (source/export-template r target-sha (:path record))]
+          theirs-src (try
+                       (source/export-template r target-sha (:path record))
+                       (catch Exception e
+                         ((:cleanup base-src))
+                         (throw e)))]
       (try
         (let [base (gen/render-template (:dir base-src) (:answers record) builtins {:quiet? true})
               theirs (gen/render-template (:dir theirs-src)
@@ -263,12 +274,15 @@
                       (str "base " (source/short-sha base-sha))
                       (str "template " (source/short-sha target-sha))]
               actions (plan project-dir (:files base) (:files theirs) labels)
-              conflicts (filter #(= :conflict (:op %)) actions)]
+              conflicts (filter #(= :conflict (:op %)) actions)
+              record-path (fs/normalize to)]
+          (gen/preflight-record! project-dir record-path
+                                 (keep identity (mapcat (juxt :path :from) actions)))
           (doseq [action actions]
             (println (describe action)))
           (when-not dry-run
             (apply! project-dir actions)
-            (source/write-answers! to (assoc record
+            (source/write-answers! record-path (assoc record
                                              :repo (:repo r)
                                              :revision target-sha
                                              :builtins builtins

@@ -5,12 +5,19 @@
     [babashka.fs :as fs]
     [cljgen.gen :as gen]
     [cljgen.git :as git]
+    [cljgen.paths :as paths]
     [cljgen.source :as source]
     [cljgen.store :as store]
     [cljgen.template :as template]
     [cljgen.update :as update]
     [clojure.edn :as edn]
-    [clojure.string :as string]))
+    [clojure.string :as string])
+  (:import
+    (java.io
+      PushbackReader
+      StringReader)
+    (java.nio.file
+      InvalidPathException)))
 
 
 (set! *warn-on-reflection* true)
@@ -35,11 +42,14 @@
 (defn- template-names
   "Return all template names under `config-dir`/templates."
   [config-dir]
-  (let [template-dir (fs/file config-dir "templates")]
-    (->> (file-seq template-dir)
-         (filter #(= template/config-file (fs/file-name %)))
-         (map #(string/join "/" (map str (fs/relativize template-dir (fs/parent %)))))
-         set)))
+  (let [root (fs/path config-dir "templates")]
+    (if (fs/directory? root {:nofollow-links true})
+      (->> (paths/walk-files root false)
+           (filter #(and (= template/config-file (str (fs/file-name %)))
+                         (not= root (fs/parent %))))
+           (map #(string/join "/" (map str (fs/relativize root (fs/parent %)))))
+           set)
+      #{})))
 
 
 (defn- list-templates
@@ -48,6 +58,17 @@
     (let [r (git/open-repo repo cache-dir)]
       (git/list-templates r (git/resolve-rev r rev) (source/repo-path (or config-dir "."))))
     (template-names config-dir)))
+
+
+(defn- inspect-template
+  [{:keys [template] :as opts}]
+  (let [{:keys [dir cleanup]} (source/open-template opts)]
+    (try
+      (let [{:keys [args copy tasks]} (template/load-config dir)]
+        (prn (array-map :template template :args args :copy copy :tasks tasks)))
+      0
+      (finally
+        (cleanup)))))
 
 
 (defn- show-answers
@@ -76,10 +97,10 @@
 (def cli-spec
   {:spec
    {:help {:desc "Show help" :alias :h :coerce :boolean}
-    :template {:desc "Template name (gen); update, answers: the record to use when a directory has several"}
+    :template {:desc "Template name (gen, inspect); update, answers: the record to use when a directory has several"}
     :config-dir {:desc "Directory that contains templates/; with --repo, a path inside the repository"
                  :default-desc "~/.config/cljgen, or the repository root with --repo"}
-    :repo {:desc "Git repository (URL or local path) to read templates from (gen, list; update: override the recorded one)"}
+    :repo {:desc "Git repository (URL or local path) to read templates from (gen, list, inspect; update: override the recorded one)"}
     :rev {:desc "Template revision: branch, tag or commit (default: latest on the default branch)"}
     :change-dir {:desc "Output directory (gen) or project directory (update, answers)"
                  :alias :C
@@ -101,6 +122,7 @@
     "\n"
     ["Usage:"
      "  cljgen list [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]"
+     "  cljgen inspect --template NAME [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]"
      "  cljgen gen --template NAME [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]"
      "             [-C DIR] [--answers-file FILE] [--force] [--dry-run] [--skip-tasks] ['{:param value}']"
      "  cljgen update [-C DIR] [--template NAME] [--answers-file FILE | --answers-from FILE]"
@@ -118,11 +140,19 @@
   [args]
   (when (< 1 (count args))
     (throw (ex-info (str "Pass the parameters as one EDN map; got " (count args) " arguments") {})))
-  (let [params (try
-                 (edn/read-string (or (first args) "{}"))
-                 (catch Exception e
-                   (throw (ex-info (str "Invalid EDN parameters: " (ex-message e)) {}))))]
-    (template/canonical-params (or params {}))))
+  (if-let [form (first args)]
+    (let [eof (Object.)
+          params (try
+                   (with-open [reader (PushbackReader. (StringReader. form))]
+                     (let [value (edn/read {:eof eof} reader)]
+                       (when (or (identical? eof value)
+                                 (not (identical? eof (edn/read {:eof eof} reader))))
+                         (throw (ex-info "expected exactly one form" {})))
+                       value))
+                   (catch Exception e
+                     (throw (ex-info (str "Invalid EDN parameters: " (ex-message e)) {}))))]
+      (template/canonical-params params))
+    {}))
 
 
 (defn run
@@ -147,6 +177,13 @@
               (println name))
             0)
 
+        (= "inspect" cmd)
+        (do (when-not (:template opts)
+              (throw (ex-info "inspect needs --template NAME (see cljgen list)" {})))
+            (when (seq args)
+              (throw (ex-info "inspect takes no parameters" {})))
+            (inspect-template opts))
+
         (= "gen" cmd)
         (do (when-not (:template opts)
               (throw (ex-info "gen needs --template NAME (see cljgen list)" {})))
@@ -165,10 +202,13 @@
             (show-answers opts))
 
         :else
-        (throw (ex-info (format "Unknown command %s; use gen, update, answers or list (see cljgen --help)"
+        (throw (ex-info (format "Unknown command %s; use gen, update, answers, list or inspect (see cljgen --help)"
                                 (pr-str cmd))
                         {}))))
     (catch clojure.lang.ExceptionInfo e
+      (source/warn (str "error: " (ex-message e)))
+      1)
+    (catch InvalidPathException e
       (source/warn (str "error: " (ex-message e)))
       1)
     (catch java.io.IOException e

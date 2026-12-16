@@ -36,6 +36,17 @@ cljgen list --config-dir sample              # ./sample/templates
 cljgen list --repo https://github.com/conao3/clojure-cljgen --config-dir sample
 ```
 
+#### `inspect`
+
+Print one EDN map containing a template's `:args`, `:copy` patterns, and `:tasks`:
+
+```bash
+cljgen inspect --config-dir sample --template project/clojure
+cljgen inspect --repo /path/to/templates --rev v2 --template project/clojure
+```
+
+Each item in `:args` has a normalized keyword `:name`; an item with no `:default` is required. Defaults and tasks are shown as declared, without parameter substitution. The command uses the same source selection as `gen`, but it doesn't render template files, run tasks, or write an answers record. A remote `--repo` can still update the template cache.
+
 #### `gen`
 
 Generate files from a template:
@@ -45,9 +56,9 @@ cljgen gen --template <name> [source options] [-C <dir>] [--answers-file <path>]
 cljgen gen --template project/clojure -C demo-cli '{:repo-name "demo-cli"}'
 ```
 
-`gen` renders every file in memory first. It writes nothing if any file fails to render, a parameter is missing, or any output file already exists. The error lists the files that exist; `--force` overwrites them. `--dry-run` prints the `write` and `run` lines and changes nothing. After writing, `gen` saves an [answers record](#answers-records) in the state directory (never in the output directory) and runs the template's [tasks](#tasks) in the output directory; `--skip-tasks` skips them. A dry run saves no record.
+`gen` renders every file in memory first. It writes nothing if rendering or path validation fails. Existing regular files are listed and left alone unless you pass `--force`. Even with `--force`, output paths cannot use symbolic links below the selected output directory, replace directories, or overlap the answers record. `--dry-run` prints the `write` and `run` lines and changes nothing. After writing, `gen` saves an [answers record](#answers-records) in the state directory (never in the output directory) and runs the template's [tasks](#tasks) in the output directory; `--skip-tasks` skips them. A dry run saves no record.
 
-Template parameters are one EDN map. Inside templates, each EDN key becomes a snake_case variable: `-` in the key name is replaced with `_`, at every level of nested maps. `{:repo-name "cljgen" :deps [{:artifact-id "a"}]}` gives `repo_name` and `deps[0].artifact_id`. `:repo-name` and `:repo_name` name the same parameter, so passing both is an error.
+If provided, template parameters must be exactly one EDN map. Inside templates, each EDN key becomes a snake_case variable: `-` in the key name is replaced with `_`, at every level of nested maps. `{:repo-name "cljgen" :deps [{:artifact-id "a"}]}` gives `repo_name` and `deps[0].artifact_id`. `:repo-name` and `:repo_name` name the same parameter, so passing both is an error.
 
 #### `update`
 
@@ -78,7 +89,7 @@ Files are matched by their path in the template, so a parameter change that rena
 
 The record stores every answer, including the defaults resolved at generation time. A later change to a default in `.cljgen.yml`, or a default computed from another parameter (`package-name` from `repo-name`), does not change the project on update; pass the new value explicitly, for example `cljgen update '{:repo-name "new" :package-name "new"}'`.
 
-`update` refuses to run when the project has uncommitted or untracked changes, or is not in a git worktree, so the result can be reviewed with `git diff` and undone. `--allow-dirty` skips this check. `--dry-run` prints the planned changes, exits 1 if there would be conflicts, and changes nothing.
+`update` refuses to run when the project has uncommitted or untracked changes, or is not in a git worktree, so the result can be reviewed with `git diff` and undone. `--allow-dirty` skips this check, but both update and dry run still reject symbolic links and file/directory conflicts on paths used by the template. `--dry-run` prints the planned changes, exits 1 if there would be conflicts, and changes nothing.
 
 After merging, `update` saves the new revision and answers in the record, also when there are conflicts: resolve the markers, then commit. Running `update` again from the old revision would redo the merge and conflict again on the hunks already resolved. When there are conflicts, `update` lists the files on stderr and exits 1.
 
@@ -100,10 +111,10 @@ cljgen answers --all                   # every record path, one per line
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `--template <name>` | (required for `gen`) | Template name, as printed by `list`. With `update` and `answers`, the record to use when several templates were generated into the directory |
+| `--template <name>` | (required for `gen`) | Template name, as printed by `list`. Also required for `inspect`. With `update` and `answers`, the record to use when several templates were generated into the directory |
 | `--config-dir <dir>` | `~/.config/cljgen` | Directory that contains `templates/`. With `--repo`, a path inside the repository (default: its root) |
 | `--repo <url-or-path>` | - | Git repository to read templates from. With `update`, replaces the recorded repository (for example after it moved) |
-| `--rev <rev>` | Latest commit of the default branch | Branch, tag or commit of `--repo` (`gen`, `list`) or the target revision (`update`) |
+| `--rev <rev>` | Latest commit of the default branch | Branch, tag or commit of `--repo` (`gen`, `list`, `inspect`) or the target revision (`update`) |
 | `-C, --change-dir <dir>` | `.` | Output directory (`gen`) or project directory (`update`, `answers`) |
 | `--answers-file <path>` | - | `gen`, `update`: read and write the answers record in this file (relative to the current directory) instead of the state directory. `gen` refuses to overwrite it without `--force` |
 | `--answers-from <path>` | - | `update`: read the answers record from this file and save the updated record for the project directory, for example after the project [moved](#moved-or-renamed-projects) |
@@ -222,15 +233,17 @@ tasks:
 |-----|-------------|
 | `args` | The parameters, in their EDN (kebab-case) form. A plain name is required. A map has `name`, an optional `default` and an optional `description`. A missing parameter without a default stops `gen` with its name and description. A string default is a template that can use the parameters before it and the built-in variables; other defaults (numbers, booleans, lists, maps) are used as they are. Parameters given but not declared produce a warning |
 | `copy` | Glob patterns, relative to the template directory, of files to copy without rendering (their paths are still rendered). `*` does not cross `/`; `**` does |
-| `tasks` | Commands to run in the generated directory after `gen` writes the files, in order. A string is rendered and run with `sh -c`. A list is rendered element by element and run without a shell, so values with spaces or quotes need no quoting. Each task is printed as `run <command>` before it runs, with no stdin. If a task fails, `gen` stops with its exit code and command; files already written stay |
+| `tasks` | Commands to run in the generated directory after `gen` writes the files, in order. A string is rendered and run with `sh -c`. A list is rendered element by element and run without a shell, so values with spaces or quotes need no quoting. Each task is printed as `run <command>` before it runs, with no stdin. If a task fails, `gen` exits 1 and reports the task’s exit code and command; files already written stay |
 
-Unknown keys are errors.
+Unknown keys, duplicate YAML keys, and duplicate argument names (including aliases such as `repo-name` and `repo_name`) are errors.
 
 ### Template Files
 
 - **Text and binary files**: a file is rendered only if it is valid UTF-8 and contains no NUL byte. Any other file, such as `docs/assets/banner.png`, is copied byte for byte. Use `copy` for text files that should not be rendered.
-- **Paths**: relative paths are templates too, so `src/{{repo_name|replace("-","_")}}/core.clj` with `{:repo-name "demo-cli"}` writes `src/demo_cli/core.clj`. If a path renders to an empty string or has an empty segment, the file is skipped: `{% if ci %}.github{% endif %}/workflows/ci.yml` is only written when `ci` is true. A path that renders to `..` is an error, and so are two files that render to the same path.
+- **Paths**: relative paths are templates too, so `src/{{repo_name|replace("-","_")}}/core.clj` with `{:repo-name "demo-cli"}` writes `src/demo_cli/core.clj`. If a path renders to an empty string or has an empty segment, the file is skipped: `{% if ci %}.github{% endif %}/workflows/ci.yml` is only written when `ci` is true. Paths with `.`, `..`, or `.git` segments are errors. Rendered files cannot share a path or use another file as a directory.
 - **Executable bits** are kept.
+- **Symbolic links** inside templates are not supported. Select the real template directory with `--config-dir` if needed.
+- **Trust**: only run tasks from templates you trust. Use `inspect` to read task definitions, and `--skip-tasks` to generate without running them.
 
 ### Built-in Variables
 

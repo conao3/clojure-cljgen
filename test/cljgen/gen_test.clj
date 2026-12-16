@@ -207,3 +207,57 @@
             (let [{:keys [exit err]} (gen "license" "-C" (str (fs/path dir "explicit2")) "--answers-file" (str file))]
               (t/is (= 1 exit))
               (t/is (string/includes? err (str "Refusing to overwrite the answers file " file))))))))))
+
+
+(t/deftest generation-preflight-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [config (fs/path dir "config")
+            cache (fs/path dir "cache")
+            out (fs/path dir "out")
+            template (fs/path config "templates" "demo")
+            target (fs/path dir "fixture")
+            run (fn [& flags]
+                  (apply u/cli cache "gen" "--config-dir" (str config)
+                         "--template" "demo" "-C" (str out) flags))]
+        (u/write! template {".cljgen.yml" "" "a.txt" "new" "nested/b.txt" "new"})
+        (t/testing "non-directory parents are rejected before any output is written"
+          (u/write! out {"nested" "original"})
+          (let [{:keys [exit err]} (run "--force")]
+            (t/is (= 1 exit))
+            (t/is (re-find #"Not a directory: .*nested" err))
+            (t/is (= "original" (u/slurp-in out "nested")))
+            (t/is (not (fs/exists? (fs/path out "a.txt")))))
+          (fs/delete (fs/path out "nested")))
+        (t/testing "symbolic links are not treated as ordinary files, even with --force"
+          (u/write! target {"b.txt" "original"})
+          (fs/create-sym-link (fs/path out "nested") target)
+          (let [{:keys [exit err]} (run "--force")]
+            (t/is (= 1 exit))
+            (t/is (re-find #"Refusing symbolic link: .*nested" err))
+            (t/is (= "original" (u/slurp-in target "b.txt")))
+            (t/is (not (fs/exists? (fs/path out "a.txt")))))
+          (fs/delete (fs/path out "nested")))
+        (t/testing "an explicit answers record cannot share a project file's path"
+          (let [{:keys [exit err]} (run "--force" "--answers-file" (str (fs/path out "a.txt")))]
+            (t/is (= 1 exit))
+            (t/is (re-find #"Answers file conflicts with project file a\.txt" err))
+            (t/is (not (fs/exists? (fs/path out "a.txt"))))))
+        (t/testing "invalid template names are rejected before lookup"
+          (t/is (re-find #"Invalid template name"
+                         (:err (u/cli cache "gen" "--config-dir" (str config) "--template" "demo/")))))
+        (t/is (not (fs/exists? (u/state-dir cache))))))))
+
+
+(t/deftest tasks-only-template-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [config (fs/path dir "config")
+            cache (fs/path dir "cache")
+            out (fs/path dir "new")
+            template (fs/path config "templates" "demo")]
+        (u/write! template {".cljgen.yml" "tasks: ['printf hello > greeting.txt']\n"})
+        (let [{:keys [exit err]} (u/cli cache "gen" "--config-dir" (str config)
+                                       "--template" "demo" "-C" (str out))]
+          (t/is (= 0 exit) err)
+          (t/is (= "hello" (u/slurp-in out "greeting.txt"))))))))

@@ -3,6 +3,7 @@
   into files in memory."
   (:require
     [babashka.fs :as fs]
+    [cljgen.paths :as paths]
     [cljgen.render :as render]
     [clojure.string :as string])
   (:import
@@ -23,7 +24,9 @@
       LoaderOptions
       Yaml)
     (org.yaml.snakeyaml.constructor
-      SafeConstructor)))
+      SafeConstructor)
+    (org.yaml.snakeyaml.error
+      YAMLException)))
 
 
 (set! *warn-on-reflection* true)
@@ -34,6 +37,17 @@
   "Written into generated directories by older cljgen versions; ignored at
   the root of a template so such a directory can still be a template."
   ".cljgen-answers.edn")
+
+
+(defn canonical-key
+  "Return the answer key for an EDN parameter key: a keyword in kebab-case,
+  so `:repo_name`, `\"repo-name\"` and `:repo-name` are the same parameter."
+  [k]
+  (when-not (or (keyword? k) (symbol? k) (string? k))
+    (throw (ex-info (str "Parameter names must be keywords: " (pr-str k)) {:key k})))
+  (when (string/blank? (name k))
+    (throw (ex-info "Parameter names must not be blank" {:key k})))
+  (keyword (string/replace (name k) "_" "-")))
 
 
 ;; .cljgen.yml
@@ -55,10 +69,20 @@
   (throw (ex-info (str config-file ": " (apply format fmt args)) {})))
 
 
+(defn- arg-name
+  [arg]
+  (when (string/blank? arg)
+    (config-error "an arg name must not be blank"))
+  (let [k (canonical-key arg)]
+    (when (= :cljgen k)
+      (config-error "the argument name cljgen is reserved for built-in variables"))
+    k))
+
+
 (defn- parse-arg
   [arg]
   (cond
-    (string? arg) {:name (keyword arg)}
+    (string? arg) {:name (arg-name arg)}
 
     (map? arg)
     (let [unknown (remove #{:name :default :description} (keys arg))]
@@ -66,7 +90,7 @@
         (config-error "unknown arg key %s (expected name, default, description)" (name (first unknown))))
       (when-not (string? (:name arg))
         (config-error "every arg needs a name: %s" (pr-str arg)))
-      (cond-> {:name (keyword (:name arg))}
+      (cond-> {:name (arg-name (:name arg))}
         (some? (:default arg)) (assoc :default (:default arg))
         (:description arg) (assoc :description (str (:description arg)))))
 
@@ -85,7 +109,11 @@
   "Parse the contents of `.cljgen.yml`.
   Returns `{:args [{:name kw :default? :description?}] :copy [glob] :tasks [task]}`."
   [^String s]
-  (let [data (yaml->clj (.load (Yaml. (SafeConstructor. (LoaderOptions.))) s))]
+  (let [opts (doto (LoaderOptions.) (.setAllowDuplicateKeys false))
+        data (try
+               (yaml->clj (.load (Yaml. (SafeConstructor. opts)) s))
+               (catch YAMLException e
+                 (config-error "invalid YAML: %s" (ex-message e))))]
     (when-not (or (nil? data) (map? data))
       (config-error "expected a map with args, copy and tasks"))
     (let [unknown (remove #{:args :copy :tasks} (keys data))]
@@ -96,30 +124,31 @@
         (config-error "%s must be a list" (name k))))
     (when-not (every? string? (:copy data))
       (config-error "copy must be a list of glob strings"))
-    {:args (mapv parse-arg (:args data))
-     :copy (vec (:copy data))
-     :tasks (mapv parse-task (:tasks data))}))
+    (let [args (mapv parse-arg (:args data))]
+      (reduce (fn [seen {:keys [name]}]
+                (when (contains? seen name)
+                  (config-error "duplicate arg %s" name))
+                (conj seen name))
+              #{}
+              args)
+      {:args args
+       :copy (vec (:copy data))
+       :tasks (mapv parse-task (:tasks data))})))
 
 
 (defn load-config
   "Read `.cljgen.yml` from `template-dir`."
   [template-dir]
-  (let [f (fs/file template-dir config-file)]
+  (let [f (paths/checked-path template-dir config-file :file)]
     (when-not (fs/regular-file? f)
       (throw (ex-info (str "Template not found: " template-dir) {:dir (str template-dir)})))
-    (parse-config (slurp f))))
+    (try
+      (parse-config (slurp (fs/file f) :encoding "UTF-8"))
+      (catch clojure.lang.ExceptionInfo e
+        (throw (ex-info (str template-dir "/" (ex-message e)) {:dir (str template-dir)} e))))))
 
 
 ;; Parameters
-
-(defn canonical-key
-  "Return the answer key for an EDN parameter key: a keyword in kebab-case,
-  so `:repo_name`, `\"repo-name\"` and `:repo-name` are the same parameter."
-  [k]
-  (when-not (or (keyword? k) (symbol? k) (string? k))
-    (throw (ex-info (str "Parameter names must be keywords: " (pr-str k)) {:key k})))
-  (keyword (string/replace (name k) "_" "-")))
-
 
 (defn canonical-params
   "Rename the top-level keys of `params` with `canonical-key`."
@@ -197,7 +226,12 @@
 
 (defn- glob-matcher
   [globs]
-  (let [matchers (mapv #(.getPathMatcher (FileSystems/getDefault) (str "glob:" %)) globs)]
+  (let [matchers (mapv (fn [glob]
+                         (try
+                           (.getPathMatcher (FileSystems/getDefault) (str "glob:" glob))
+                           (catch IllegalArgumentException e
+                             (config-error "invalid copy glob %s: %s" (pr-str glob) (ex-message e)))))
+                       globs)]
     (fn [relative-path]
       (let [p (fs/path relative-path)]
         (boolean (some #(.matches ^PathMatcher % p) matchers))))))
@@ -210,23 +244,25 @@
   (let [rendered (render/render relative-path ctx relative-path)
         segments (string/split rendered #"/" -1)]
     (cond
-      (some string/blank? segments) nil
-
       (some #{"." ".."} segments)
       (throw (ex-info (format "%s renders to %s, which leaves the output directory" relative-path rendered)
                       {:path relative-path}))
 
-      :else rendered)))
+      (some paths/git-metadata? segments)
+      (throw (ex-info (format "%s renders into Git metadata: %s" relative-path rendered)
+                      {:path relative-path}))
+
+      (some string/blank? segments) nil
+
+      :else (do (paths/relative-path! rendered) rendered))))
 
 
 (defn- template-files
   "Template-relative paths (with `/`) of the files in `template-dir`."
   [template-dir]
-  (->> (file-seq (fs/file template-dir))
-       (filter #(fs/regular-file? %))
+  (->> (paths/walk-files template-dir true)
        (map #(string/join "/" (map str (fs/relativize template-dir %))))
-       (remove #(or (#{config-file legacy-answers-file} %)
-                    (some #{".git"} (string/split % #"/"))))
+       (remove #{config-file legacy-answers-file})
        sort))
 
 
@@ -255,6 +291,14 @@
             :when (< 1 (count sources))]
       (throw (ex-info (format "%s all render to %s" (string/join ", " (map key sources)) out)
                       {:path out})))
+    (let [outputs (into #{} (map :path) (vals files))]
+      (doseq [out (sort outputs)
+              :let [segments (string/split out #"/")]
+              n (range 1 (count segments))
+              :let [parent (string/join "/" (take n segments))]
+              :when (contains? outputs parent)]
+        (throw (ex-info (format "Output paths conflict: %s is a file and a parent of %s" parent out)
+                        {:path out}))))
     files))
 
 

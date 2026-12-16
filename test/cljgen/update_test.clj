@@ -264,3 +264,37 @@
               (t/is (= v4 (:revision (source/read-answers file))))
               (t/is (not (fs/exists? (u/record-path cache project2 "a"))))
               (t/is (= #{"a.txt"} (u/tree project2))))))))))
+
+
+(t/deftest update-preflight-and-mode-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [repo (fs/path dir "repo")
+            project (fs/path dir "project")
+            cache (fs/path dir "cache")
+            tpl (fs/path repo "templates" "demo")
+            update (fn [& args]
+                     (apply u/cli cache "update" "-C" (str project) "--allow-dirty" args))]
+        (u/init-repo! repo)
+        (u/write! tpl {".cljgen.yml" "" "a.txt" "old" "mode.txt" "same"})
+        (let [v1 (u/commit! repo "Initial template")
+              gen (u/cli cache "gen" "--repo" (str repo) "--template" "demo" "-C" (str project))]
+          (t/is (= 0 (:exit gen)) (:err gen))
+          (u/write! tpl {"a.txt" "new" "mode.txt" nil "nested/b.txt" "new"})
+          (u/commit! repo "Revise template")
+          (.setExecutable (fs/file project "mode.txt") true false)
+          (u/write! project {"nested" "original"})
+          (t/testing "dry run and update both check all paths before files or the record change"
+            (doseq [args [[] ["--dry-run"]]
+                    :let [{:keys [exit err]} (apply update args)]]
+              (t/is (= 1 exit))
+              (t/is (re-find #"Not a directory: .*nested" err))
+              (t/is (= "old" (u/slurp-in project "a.txt")))
+              (t/is (= v1 (:revision (u/answers cache project "demo"))))))
+          (fs/delete (fs/path project "nested"))
+          (t/testing "removal from the template preserves a local executable-bit edit"
+            (let [{:keys [exit out err]} (update)]
+              (t/is (= 0 exit) err)
+              (t/is (re-find #"keep mode\.txt" out))
+              (t/is (fs/executable? (fs/path project "mode.txt")))
+              (t/is (= "new" (u/slurp-in project "nested/b.txt"))))))))))

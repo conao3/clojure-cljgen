@@ -2,6 +2,7 @@
   "The `gen` command: render a template into a directory."
   (:require
     [babashka.fs :as fs]
+    [cljgen.paths :as paths]
     [cljgen.source :as source]
     [cljgen.store :as store]
     [cljgen.template :as template]
@@ -54,28 +55,47 @@
     (store/record-path state-dir (store/project-key home dir) template)))
 
 
+(defn preflight-record!
+  "Validate the answers destination, and keep it separate from project files."
+  [out-dir answers-path output-paths]
+  (paths/check-entry! answers-path :file)
+  (paths/check-directory! (fs/parent answers-path))
+  (let [root (store/canonical-dir out-dir)
+        record (store/canonical-dir answers-path)]
+    (doseq [relative output-paths
+            :let [file (fs/path root relative)]
+            :when (or (fs/starts-with? record file) (fs/starts-with? file record))]
+      (throw (ex-info (str "Answers file conflicts with project file " relative ": " answers-path)
+                      {:path relative})))))
+
+
 (defn gen!
   "Generate `template` into `out-dir`.  Returns the exit code."
   [{:keys [out-dir params answers-file force dry-run skip-tasks today] :as opts}]
-  (let [{:keys [dir record cleanup]} (source/open-template opts)]
+  (let [out-dir (fs/normalize (fs/absolutize out-dir))
+        {:keys [dir record cleanup]} (source/open-template opts)]
     (try
       (let [builtins (if today (template/builtins today) (template/builtins))
             {:keys [answers files tasks]} (render-template dir params builtins {})
-            outputs (map (fn [{:keys [path bytes exec?]}] [path bytes exec?]) (vals files))
-            existing (filter #(fs/exists? (fs/path out-dir (first %)) {:nofollow-links true}) outputs)
-            answers-path (record-file opts out-dir (:template record))]
+            outputs (vals files)
+            answers-path (fs/normalize (record-file opts out-dir (:template record)))
+            _ (paths/check-directory! out-dir)
+            targets (mapv #(paths/checked-path out-dir (:path %) :file) outputs)
+            existing (keep (fn [[entry target]] (when (fs/exists? target) (:path entry)))
+                           (map vector outputs targets))]
+        (preflight-record! out-dir answers-path (map :path outputs))
         (when (and (seq existing) (not force))
           (throw (ex-info (str "Refusing to overwrite existing files in " out-dir
                                " (pass --force to overwrite):\n  "
-                               (string/join "\n  " (map first existing)))
-                          {:existing (mapv first existing)})))
+                               (string/join "\n  " existing))
+                          {:existing (vec existing)})))
         (when (and answers-file (fs/exists? answers-path) (not force))
           (throw (ex-info (str "Refusing to overwrite the answers file " answers-path
                                " (pass --force to overwrite)")
                           {})))
         (when-not (:repo record)
           (source/warn (str "note: update will not work for this project: " (:not-updatable record))))
-        (doseq [[path bytes exec?] outputs]
+        (doseq [{:keys [path bytes exec?]} outputs]
           (println "write" path)
           (when-not dry-run
             (write-file! (fs/path out-dir path) bytes (when exec? true))))
@@ -83,6 +103,8 @@
           (source/warn (str "would record the answers in " answers-path))
           (do (source/write-answers! answers-path (assoc record :builtins builtins :answers answers))
               (source/warn (str "recorded the answers in " answers-path))))
+        (when (and (not dry-run) (not skip-tasks) (seq tasks))
+          (fs/create-dirs out-dir))
         (cond
           (or skip-tasks (empty? tasks)) nil
           dry-run (doseq [task tasks] (println "run" (:display task)))
