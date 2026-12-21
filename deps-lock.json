@@ -13,14 +13,14 @@
       "hash": "sha256-WUXPjq14D3SX6G8piWPyeGgdUZrpshvpSfrFQg8F01A="
     },
     {
-      "mvn-path": "babashka/fs/0.5.34/fs-0.5.34.jar",
+      "mvn-path": "babashka/fs/0.5.35/fs-0.5.35.jar",
       "mvn-repo": "https://repo.clojars.org/",
-      "hash": "sha256-rk5xGgcCWGQQlHmLYt3Fbabn0G2ORW33+dIOWqqG8eo="
+      "hash": "sha256-5BiQgXaRel2Z8i6R01SOeCKIgzTSc27KM6sWJAgy1ps="
     },
     {
-      "mvn-path": "babashka/fs/0.5.34/fs-0.5.34.pom",
+      "mvn-path": "babashka/fs/0.5.35/fs-0.5.35.pom",
       "mvn-repo": "https://repo.clojars.org/",
-      "hash": "sha256-VK10etcA91a86hNnOjMrQaFAdth8v1djn9C9C0VTfnA="
+      "hash": "sha256-0a8lTwaPO+2x1Lgwzv64OLQJLytg/YEw1QurqBmcUJk="
     },
     {
       "mvn-path": "ch/obermuhlner/big-math/2.0.0/big-math-2.0.0.jar",
