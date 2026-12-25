@@ -76,3 +76,17 @@
     (t/is (= "ab c" (render "a {% if true %}b{% endif %} c" {}))))
   (t/testing "explicit whitespace control on expressions and comments"
     (t/is (= "a b cd\n" (render "a {{- ' b ' -}} c {#- note -#} d\n" {})))))
+
+
+(t/deftest unbalanced-syntax-test
+  (t/testing "unclosed or unopened syntax fails instead of changing the output"
+    (doseq [[template message] [["a\necho ${#xs[@]}\nrest\n" #"Template error in f \(line \d+\): Unclosed comment"]
+                                ["a {{ x\nrest\n" #"Unclosed token"]
+                                ["a {% if x\nrest\n" #"Unclosed token"]
+                                ["a{% endif %}b" #"Missing start tag"]]]
+      (t/is (thrown-with-msg? clojure.lang.ExceptionInfo message
+              (render/render template {"x" 1} "f"))
+            template)))
+  (t/testing "the same characters are literal in raw blocks and string literals"
+    (t/is (= "${#xs[@]}\n" (render "{% raw %}\n${#xs[@]}\n{% endraw %}\n" {})))
+    (t/is (= "${#xs[@]}\n" (render "{{ '${#xs[@]}' }}\n" {})))))

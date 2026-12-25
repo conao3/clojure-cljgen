@@ -4,6 +4,7 @@
   directory."
   (:require
     [babashka.fs :as fs]
+    [cljgen.paths :as paths]
     [clojure.string :as string]))
 
 
@@ -12,11 +13,12 @@
 
 (defn default-state-dir
   "$CLJGEN_STATE_DIR, else $XDG_STATE_HOME/cljgen, else ~/.local/state/cljgen."
-  [home]
-  (or (System/getenv "CLJGEN_STATE_DIR")
-      (str (fs/path (or (System/getenv "XDG_STATE_HOME")
-                        (str (fs/path home ".local" "state")))
-                    "cljgen"))))
+  ([home] (default-state-dir home (System/getenv)))
+  ([home env]
+   (or (paths/env-value env "CLJGEN_STATE_DIR")
+       (str (fs/path (or (paths/xdg-value env "XDG_STATE_HOME")
+                         (str (fs/path home ".local" "state")))
+                     "cljgen")))))
 
 
 (defn canonical-dir

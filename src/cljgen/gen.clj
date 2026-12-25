@@ -93,12 +93,14 @@
           (throw (ex-info (str "Refusing to overwrite the answers file " answers-path
                                " (pass --force to overwrite)")
                           {})))
+        (when-not dry-run
+          (run! paths/check-writable! (conj targets answers-path)))
         (when-not (:repo record)
           (source/warn (str "note: update will not work for this project: " (:not-updatable record))))
         (doseq [{:keys [path bytes exec?]} outputs]
           (println "write" path)
           (when-not dry-run
-            (write-file! (fs/path out-dir path) bytes (when exec? true))))
+            (write-file! (fs/path out-dir path) bytes (boolean exec?))))
         (if dry-run
           (source/warn (str "would record the answers in " answers-path))
           (do (source/write-answers! answers-path (assoc record :builtins builtins :answers answers))

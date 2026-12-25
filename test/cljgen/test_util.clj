@@ -119,3 +119,17 @@
       (f dir)
       (finally
         (fs/delete-tree dir)))))
+
+
+(defn with-read-only
+  "Call `f` while `path` is not writable.  Skips `f` when permissions do not
+  bind the current user (root)."
+  [path f]
+  (let [file (fs/file path)]
+    (.setWritable file false false)
+    (try
+      (if (fs/writable? path)
+        (println "skipped: file permissions do not apply to this user")
+        (f))
+      (finally
+        (.setWritable file true true)))))

@@ -298,3 +298,119 @@
               (t/is (re-find #"keep mode\.txt" out))
               (t/is (fs/executable? (fs/path project "mode.txt")))
               (t/is (= "new" (u/slurp-in project "nested/b.txt"))))))))))
+
+
+(defn- with-project
+  "Generate a project from `v1` with `params`, revise the template with `v2`,
+  and call `f` with the project directory and an `update` function."
+  [v1 params v2 f]
+  (u/with-temp-dir
+    (fn [dir]
+      (let [repo (fs/path dir "repo")
+            project (fs/path dir "project")
+            cache (fs/path dir "cache")
+            tpl (fs/path repo "templates" "t")]
+        (u/init-repo! repo)
+        (u/write! tpl v1)
+        (u/commit! repo "v1")
+        (let [{:keys [exit err]} (u/cli cache "gen" "--repo" (str repo) "--template" "t" "-C" (str project) params)]
+          (t/is (= 0 exit) err))
+        (u/write! tpl v2)
+        (u/commit! repo "v2")
+        (f project
+           (fn [& args] (apply u/cli cache "update" "-C" (str project) "--allow-dirty" args))
+           #(u/answers cache project "t"))))))
+
+
+(def ^:private two-names
+  {".cljgen.yml" "args: [a, b]\n"
+   "{{ a }}.txt" "first\n"
+   "{{ b }}.txt" "second\n"})
+
+
+(t/deftest move-to-vacated-path-test
+  (t/testing "files that swap paths keep their local edits"
+    (with-project two-names "{:a \"one\" :b \"two\"}" {}
+      (fn [project update _]
+        (u/write! project {"one.txt" "first\nlocal\n"})
+        (let [{:keys [exit out err]} (update "{:a \"two\" :b \"one\"}")]
+          (t/is (= 0 exit) err)
+          (t/is (string/includes? out "move two.txt (from one.txt)"))
+          (t/is (= {"one.txt" "second\n" "two.txt" "first\nlocal\n"}
+                   (into {} (map (juxt identity #(u/slurp-in project %))) (u/tree project))))))))
+  (t/testing "a chain of moves"
+    (with-project two-names "{:a \"one\" :b \"two\"}" {}
+      (fn [project update _]
+        (let [{:keys [exit err]} (update "{:a \"two\" :b \"three\"}")]
+          (t/is (= 0 exit) err)
+          (t/is (= #{"two.txt" "three.txt"} (u/tree project)))
+          (t/is (= "first\n" (u/slurp-in project "two.txt")))))))
+  (t/testing "a file moves to the path of one the template removes"
+    (with-project (assoc two-names ".cljgen.yml" "args: [a, b]\n") "{:a \"one\" :b \"two\"}" {"{{ b }}.txt" nil}
+      (fn [project update _]
+        (let [{:keys [exit out err]} (update "{:a \"two\"}")]
+          (t/is (= 0 exit) err)
+          (t/is (= "move two.txt (from one.txt)\n" out))
+          (t/is (= #{"two.txt"} (u/tree project)))
+          (t/is (= "first\n" (u/slurp-in project "two.txt")))))))
+  (t/testing "a path that stays occupied is a conflict, also at the end of a chain"
+    (with-project two-names "{:a \"one\" :b \"two\"}" {}
+      (fn [project update _]
+        (u/write! project {"three.txt" "mine\n"})
+        (let [{:keys [exit]} (update "{:a \"two\" :b \"three\"}")]
+          (t/is (= 1 exit))
+          (t/is (= {"one.txt" "first\n" "two.txt" "second\n" "three.txt" "mine\n"}
+                   (into {} (map (juxt identity #(u/slurp-in project %))) (u/tree project)))))))
+    (with-project two-names "{:a \"one\" :b \"two\"}" {"{{ b }}.txt" nil}
+      (fn [project update _]
+        (u/write! project {"two.txt" "second\nlocal\n"})
+        (let [{:keys [exit]} (update "{:a \"two\"}")]
+          (t/is (= 1 exit))
+          (t/is (= "second\nlocal\n" (u/slurp-in project "two.txt")))
+          (t/is (= "first\n" (u/slurp-in project "one.txt"))))))))
+
+
+(t/deftest update-unwritable-test
+  (with-project {".cljgen.yml" "" "a.txt" "v1\n" "z/b.txt" "v1\n" "z/old.txt" "v1\n"} "{}"
+    {"a.txt" "v2\n" "z/b.txt" "v2\n" "z/old.txt" nil}
+    (fn [project update answers]
+      (let [revision (:revision (answers))
+            refused (fn [path]
+                      (let [{:keys [exit err out]} (update)]
+                        (t/is (= 1 exit))
+                        (t/is (string/includes? err (str "Cannot write " path)))
+                        (t/is (= "" out))
+                        (t/is (= "v1\n" (u/slurp-in project "a.txt")) "no earlier file is changed")
+                        (t/is (= revision (:revision (answers))))))]
+        (t/testing "a read-only file"
+          (let [f (fs/path project "z" "b.txt")]
+            (u/with-read-only f #(refused f))))
+        (t/testing "a file to delete from a read-only directory"
+          (let [d (fs/path project "z")]
+            (u/with-read-only d #(refused d))))
+        (t/is (= 0 (:exit (update))))
+        (t/is (= #{"a.txt" "z/b.txt"} (u/tree project)))))))
+
+
+(t/deftest update-from-unbalanced-template-test
+  (t/testing "a recorded revision with unclosed syntax can be updated to a fixed one"
+    (u/with-temp-dir
+      (fn [dir]
+        (let [repo (fs/path dir "repo")
+              project (fs/path dir "project")
+              cache (fs/path dir "cache")
+              tpl (fs/path repo "templates" "t")
+              record (fs/path dir "r.edn")
+              update #(u/cli cache "update" "-C" (str project) "--allow-dirty" "--answers-file" (str record))]
+          (u/init-repo! repo)
+          (u/write! tpl {".cljgen.yml" "" "a.sh" "one\n${#xs[@]}\nrest\n"})
+          (let [v1 (u/commit! repo "v1")]
+            (u/write! project {"a.sh" "one\n$"})
+            (spit (fs/file record) (source/answers-edn {:template "t" :repo (str repo) :path "templates/t"
+                                                        :revision v1 :builtins {} :answers {}}))
+            (t/is (re-find #"Unclosed comment" (:err (update))) "the target revision must be valid")
+            (u/write! tpl {"a.sh" "one\n{{ '${#xs[@]}' }}\nrest\n"})
+            (u/commit! repo "v2")
+            (let [{:keys [exit err]} (update)]
+              (t/is (= 0 exit) err)
+              (t/is (= "one\n${#xs[@]}\nrest\n" (u/slurp-in project "a.sh"))))))))))

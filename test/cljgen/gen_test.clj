@@ -261,3 +261,49 @@
                                        "--template" "demo" "-C" (str out))]
           (t/is (= 0 exit) err)
           (t/is (= "hello" (u/slurp-in out "greeting.txt"))))))))
+
+
+(t/deftest executable-bit-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [config (fs/path dir "config")
+            out (fs/path dir "out")]
+        (u/write! (fs/path config "templates" "t") {".cljgen.yml" "" "a.txt" "new\n"})
+        (u/write! out {"a.txt" "old\n"})
+        (.setExecutable (fs/file out "a.txt") true false)
+        (let [{:keys [exit err]} (u/cli (fs/path dir "cache") "gen" "--config-dir" (str config)
+                                        "--template" "t" "-C" (str out) "--force")]
+          (t/is (= 0 exit) err)
+          (t/is (= "new\n" (u/slurp-in out "a.txt")))
+          (t/is (not (fs/executable? (fs/path out "a.txt")))
+                "--force gives the file the mode of the template"))))))
+
+
+(t/deftest gen-unwritable-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [config (fs/path dir "config")
+            cache (fs/path dir "cache")
+            out (fs/path dir "out")
+            gen (fn [& args]
+                  (apply u/cli cache "gen" "--config-dir" (str config) "--template" "t" "-C" (str out) "--force" args))
+            refused (fn [path args]
+                      (let [{:keys [exit err] stdout :out} (apply gen args)]
+                        (t/is (= 1 exit))
+                        (t/is (string/includes? err (str "Cannot write " path)))
+                        (t/is (= "" stdout))
+                        (t/is (= "mine\n" (u/slurp-in out "a.txt")) "no earlier file is overwritten")
+                        (t/is (not (fs/exists? (u/state-dir cache))))))]
+        (u/write! (fs/path config "templates" "t") {".cljgen.yml" "" "a.txt" "new\n" "z/b.txt" "new\n"})
+        (u/write! out {"a.txt" "mine\n" "z/b.txt" "mine\n"})
+        (t/is (= 0 (:exit (gen "--dry-run"))))
+        (t/testing "a read-only file"
+          (let [f (fs/path out "z" "b.txt")]
+            (u/with-read-only f #(refused f []))))
+        (fs/delete (fs/path out "z" "b.txt"))
+        (t/testing "a new file in a read-only directory"
+          (u/with-read-only (fs/path out "z") #(refused (fs/path out "z" "b.txt") [])))
+        (t/testing "an answers record in a read-only directory"
+          (let [records (fs/create-dirs (fs/path dir "records"))
+                file (fs/path records "new" "r.edn")]
+            (u/with-read-only records #(refused file ["--answers-file" (str file)]))))))))

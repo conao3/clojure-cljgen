@@ -3,6 +3,7 @@
   template directory at a commit and merge files."
   (:require
     [babashka.fs :as fs]
+    [cljgen.paths :as paths]
     [clojure.string :as string])
   (:import
     (java.io
@@ -128,11 +129,12 @@
 
 (defn default-cache-dir
   "$CLJGEN_CACHE_DIR, else $XDG_CACHE_HOME/cljgen, else ~/.cache/cljgen."
-  []
-  (or (System/getenv "CLJGEN_CACHE_DIR")
-      (str (fs/path (or (System/getenv "XDG_CACHE_HOME")
-                        (str (fs/path (or (System/getenv "HOME") (str (fs/home))) ".cache")))
-                    "cljgen"))))
+  ([] (default-cache-dir (System/getenv)))
+  ([env]
+   (or (paths/env-value env "CLJGEN_CACHE_DIR")
+       (str (fs/path (or (paths/xdg-value env "XDG_CACHE_HOME")
+                         (str (fs/path (or (paths/env-value env "HOME") (str (fs/home))) ".cache")))
+                     "cljgen")))))
 
 
 (defn- sha256-hex
@@ -234,8 +236,9 @@
   "Return the template names under `dir`/templates at commit `sha`."
   [{:keys [git-dir]} sha dir]
   (let [prefix (str (when (seq dir) (str dir "/")) "templates/")]
-    (->> (string/split-lines
-           (git ["--git-dir" git-dir "ls-tree" "-r" "--name-only" sha "--" prefix]))
+    (->> (string/split
+           (git ["--git-dir" git-dir "ls-tree" "-r" "-z" "--name-only" sha "--" prefix])
+           #"\u0000")
          (filter #(string/ends-with? % "/.cljgen.yml"))
          (map #(subs % (count prefix) (- (count %) (count "/.cljgen.yml"))))
          set)))

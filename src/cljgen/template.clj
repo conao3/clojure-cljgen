@@ -5,6 +5,7 @@
     [babashka.fs :as fs]
     [cljgen.paths :as paths]
     [cljgen.render :as render]
+    [clojure.edn :as edn]
     [clojure.string :as string])
   (:import
     (java.lang
@@ -39,27 +40,52 @@
   ".cljgen-answers.edn")
 
 
+(defn- readable-keyword?
+  "True when `k` has no namespace and EDN reads its printed form back."
+  [k]
+  (and (nil? (namespace k))
+       (= k (try
+              (edn/read-string (pr-str k))
+              (catch RuntimeException _ nil)))))
+
+
 (defn canonical-key
   "Return the answer key for an EDN parameter key: a keyword in kebab-case,
-  so `:repo_name`, `\"repo-name\"` and `:repo-name` are the same parameter."
+  so `:repo_name`, `\"repo-name\"` and `:repo-name` are the same parameter.
+  Rejects names that an answers record could not hold."
   [k]
   (when-not (or (keyword? k) (symbol? k) (string? k))
     (throw (ex-info (str "Parameter names must be keywords: " (pr-str k)) {:key k})))
   (when (string/blank? (name k))
     (throw (ex-info "Parameter names must not be blank" {:key k})))
-  (keyword (string/replace (name k) "_" "-")))
+  (let [k' (keyword (string/replace (name k) "_" "-"))]
+    (when-not (readable-keyword? k')
+      (throw (ex-info (str "Invalid parameter name: " (pr-str (name k))) {:key k})))
+    k'))
 
 
 ;; .cljgen.yml
 
+(defn- iso-date
+  "ISO 8601 form of a YAML timestamp: the date alone at midnight UTC."
+  [^java.util.Date date]
+  (string/replace (str (.toInstant date)) "T00:00:00Z" ""))
+
+
 (defn- yaml->clj
-  "Convert SnakeYAML data into Clojure data.  Map keys of parameter values
-  become keywords, like EDN parameters."
+  "Convert SnakeYAML data into Clojure data.  Map keys that are simple names
+  become keywords, like EDN parameters; other keys are strings."
   [x]
   (cond
-    (instance? java.util.Map x) (into {} (map (fn [[k v]] [(keyword (str k)) (yaml->clj v)])) x)
+    (instance? java.util.Map x) (into {}
+                                      (map (fn [[k v]]
+                                             (let [k (str (yaml->clj k))]
+                                               [(if (re-matches #"[A-Za-z_][A-Za-z0-9_-]*" k) (keyword k) k)
+                                                (yaml->clj v)])))
+                                      x)
     (instance? java.util.List x) (mapv yaml->clj x)
     (instance? Integer x) (long x)
+    (instance? java.util.Date x) (iso-date x)
     (or (string? x) (number? x) (boolean? x) (nil? x)) x
     :else (str x)))
 
@@ -73,7 +99,10 @@
   [arg]
   (when (string/blank? arg)
     (config-error "an arg name must not be blank"))
-  (let [k (canonical-key arg)]
+  (let [k (try
+            (canonical-key arg)
+            (catch clojure.lang.ExceptionInfo e
+              (config-error "%s" (ex-message e))))]
     (when (= :cljgen k)
       (config-error "the argument name cljgen is reserved for built-in variables"))
     k))

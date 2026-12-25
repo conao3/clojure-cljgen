@@ -56,9 +56,9 @@ cljgen gen --template <name> [source options] [-C <dir>] [--answers-file <path>]
 cljgen gen --template project/clojure -C demo-cli '{:repo-name "demo-cli"}'
 ```
 
-`gen` renders every file in memory first. It writes nothing if rendering or path validation fails. Existing regular files are listed and left alone unless you pass `--force`. Even with `--force`, output paths cannot use symbolic links below the selected output directory, replace directories, or overlap the answers record. `--dry-run` prints the `write` and `run` lines and changes nothing. After writing, `gen` saves an [answers record](#answers-records) in the state directory (never in the output directory) and runs the template's [tasks](#tasks) in the output directory; `--skip-tasks` skips them. A dry run saves no record.
+`gen` renders every file in memory first. It writes nothing if rendering or path validation fails, or if a file, its directory or the answers record is not writable. Existing regular files are listed and left alone unless you pass `--force`. `--force` replaces the contents and the executable bits. Even with `--force`, output paths cannot use symbolic links below the selected output directory, replace directories, or overlap the answers record. `--dry-run` prints the `write` and `run` lines and changes nothing; it does not check write permissions. After writing, `gen` saves an [answers record](#answers-records) in the state directory (never in the output directory) and runs the template's [tasks](#tasks) in the output directory; `--skip-tasks` skips them. A dry run saves no record.
 
-If provided, template parameters must be exactly one EDN map. Inside templates, each EDN key becomes a snake_case variable: `-` in the key name is replaced with `_`, at every level of nested maps. `{:repo-name "cljgen" :deps [{:artifact-id "a"}]}` gives `repo_name` and `deps[0].artifact_id`. `:repo-name` and `:repo_name` name the same parameter, so passing both is an error.
+If provided, template parameters must be exactly one EDN map. Inside templates, each EDN key becomes a snake_case variable: `-` in the key name is replaced with `_`, at every level of nested maps. `{:repo-name "cljgen" :deps [{:artifact-id "a"}]}` gives `repo_name` and `deps[0].artifact_id`. `:repo-name` and `:repo_name` name the same parameter, so passing both is an error. A top-level key must be a name that EDN reads back as a keyword, so `"foo bar"` is an error.
 
 #### `update`
 
@@ -83,13 +83,13 @@ cljgen update --template project/clojure  # when several templates were generate
 | Added by the template | Written; if a different file already exists there, it is merged as a conflict |
 | Removed by the template | Deleted if unchanged locally; otherwise kept and reported as `keep` |
 | Deleted locally, changed in the template | The template version is written and reported as a conflict |
-| Output path changed (for example by a parameter that appears in a path) | The merged file moves to the new path |
+| Output path changed (for example by a parameter that appears in a path) | The merged file moves to the new path, also when another file moves away from it or is deleted in the same update. If a different file stays there, both are left unchanged and reported as a conflict |
 
 Files are matched by their path in the template, so a parameter change that renames `src/{{ name }}.clj` moves the file and keeps its local edits.
 
 The record stores every answer, including the defaults resolved at generation time. A later change to a default in `.cljgen.yml`, or a default computed from another parameter (`package-name` from `repo-name`), does not change the project on update; pass the new value explicitly, for example `cljgen update '{:repo-name "new" :package-name "new"}'`.
 
-`update` refuses to run when the project has uncommitted or untracked changes, or is not in a git worktree, so the result can be reviewed with `git diff` and undone. `--allow-dirty` skips this check, but both update and dry run still reject symbolic links and file/directory conflicts on paths used by the template. `--dry-run` prints the planned changes, exits 1 if there would be conflicts, and changes nothing.
+`update` refuses to run when the project has uncommitted or untracked changes, or is not in a git worktree, so the result can be reviewed with `git diff` and undone. `--allow-dirty` skips this check, but both update and dry run still reject symbolic links and file/directory conflicts on paths used by the template. `update` changes nothing if a file to write or delete, or the record, is not writable. `--dry-run` prints the planned changes, exits 1 if there would be conflicts, and changes nothing.
 
 After merging, `update` saves the new revision and answers in the record, also when there are conflicts: resolve the markers, then commit. Running `update` again from the old revision would redo the merge and conflict again on the hunks already resolved. When there are conflicts, `update` lists the files on stderr and exits 1.
 
@@ -130,7 +130,7 @@ cljgen answers --all                   # every record path, one per line
 
 `update` needs the exact template revision a project was generated from, so `gen` records where the template came from:
 
-- **`--repo <url>`**: a git URL (`https://...`, `git@...`, `file://...`). cljgen fetches every branch and tag into a bare repository under `$CLJGEN_CACHE_DIR`, else `$XDG_CACHE_HOME/cljgen`, else `~/.cache/cljgen`, and renders the template from the commit. The URL is recorded.
+- **`--repo <url>`**: a git URL (`https://...`, `git@...`, `file://...`). cljgen fetches every branch and tag into a bare repository under `$CLJGEN_CACHE_DIR`, else `$XDG_CACHE_HOME/cljgen`, else `~/.cache/cljgen` (empty variables and a relative `$XDG_CACHE_HOME` are ignored), and renders the template from the commit. The URL is recorded.
 - **`--repo <path>`**: a local git repository, read in place. Its `HEAD` is the latest revision. The absolute path is recorded.
 - **`--config-dir <dir>`** (or the default `~/.config/cljgen`): if the template directory is committed in a git checkout and has no uncommitted or untracked changes, cljgen renders its `HEAD` commit and records the checkout and commit. Otherwise, for example for a copy installed into `~/.config/cljgen` by Home Manager (no `.git`) or a template with uncommitted edits, cljgen renders the directory as it is and records why the project cannot be updated. `update` then fails with that reason. To keep a project updatable, generate it from a git source:
 
@@ -141,7 +141,7 @@ cljgen gen --repo https://github.com/conao3/clojure-cljgen --config-dir sample \
 
 ### Answers Records
 
-`gen` saves the template source and the answers in an answers record, and `update` reads it. Records live in the state directory, never in the generated directory: `$CLJGEN_STATE_DIR`, else `$XDG_STATE_HOME/cljgen`, else `~/.local/state/cljgen`.
+`gen` saves the template source and the answers in an answers record, and `update` reads it. Records live in the state directory, never in the generated directory: `$CLJGEN_STATE_DIR`, else `$XDG_STATE_HOME/cljgen`, else `~/.local/state/cljgen`. Empty variables and a relative `$XDG_STATE_HOME` are ignored.
 
 Each record is one file per generated directory and template. The directory is canonicalized (symbolic links resolved). Inside `$HOME` it is keyed by its path relative to `$HOME`, so records can be copied between hosts with the same layout; elsewhere by its absolute path:
 
@@ -231,7 +231,7 @@ tasks:
 
 | Key | Description |
 |-----|-------------|
-| `args` | The parameters, in their EDN (kebab-case) form. A plain name is required. A map has `name`, an optional `default` and an optional `description`. A missing parameter without a default stops `gen` with its name and description. A string default is a template that can use the parameters before it and the built-in variables; other defaults (numbers, booleans, lists, maps) are used as they are. Parameters given but not declared produce a warning |
+| `args` | The parameters, in their EDN (kebab-case) form. A plain name is required. A map has `name`, an optional `default` and an optional `description`. A missing parameter without a default stops `gen` with its name and description. A string default is a template that can use the parameters before it and the built-in variables; other defaults (numbers, booleans, lists, maps) are used as they are. An unquoted YAML date such as `2026-01-02` is an ISO 8601 string. Parameters given but not declared produce a warning |
 | `copy` | Glob patterns, relative to the template directory, of files to copy without rendering (their paths are still rendered). `*` does not cross `/`; `**` does |
 | `tasks` | Commands to run in the generated directory after `gen` writes the files, in order. A string is rendered and run with `sh -c`. A list is rendered element by element and run without a shell, so values with spaces or quotes need no quoting. Each task is printed as `run <command>` before it runs, with no stdin. If a task fails, `gen` exits 1 and reports the task’s exit code and command; files already written stay |
 
@@ -262,6 +262,7 @@ cljgen configures Jinjava for generating code:
 
 - Output is never HTML-escaped. `{{ s }}` with `a<b & "c"` writes `a<b & "c"`.
 - Every top-level variable a template uses must be passed or have a default in `.cljgen.yml`. An undefined variable, including one inside a larger expression such as `{{ name ~ '.core' }}`, stops generation with an error that names it, and no file is written. A `nil` value counts as undefined, and `is defined` and `default` also report the variable as undefined, so pass `false` or `""` for options that are off. Jinjava has no `none` literal; write `null` instead. A missing key of a nested map fails when it is output or tested directly (`{{ opts.name }}`, `{% if opts.name %}`), but not inside a larger expression such as `{{ opts.name|default('x') }}`.
+- An unclosed `{{`, `{%` or `{#` and an end tag without a start tag stop generation with an error. Shell code such as `${#array[@]}` contains `{#`, so write it in a `{% raw %}` block or a string literal, or list the file in `copy`.
 - `trim_blocks` and `lstrip_blocks` are on, so `{% ... %}` tags on their own lines leave no blank lines or indentation behind. Jinjava's `lstrip_blocks` also removes spaces and tabs just before a tag in the middle of a line: `a {% if x %}b{% endif %}` renders `ab`. Put block tags on their own lines, or write the space as `{{ ' ' }}`.
 - `{%-`, `-%}`, `{{-`, `-}}`, `{#-` and `-#}` remove the whitespace next to a tag as in Jinja2.
 - The final newline of a file is kept.

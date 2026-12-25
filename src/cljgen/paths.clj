@@ -13,6 +13,21 @@
 (set! *warn-on-reflection* true)
 
 
+(defn env-value
+  "Value of the variable `k` in `env`; nil when unset or empty."
+  [env k]
+  (not-empty (get env k)))
+
+
+(defn xdg-value
+  "Value of an XDG base directory variable.  The XDG specification says to
+  ignore empty and relative values."
+  [env k]
+  (when-let [dir (env-value env k)]
+    (when (fs/absolute? dir)
+      dir)))
+
+
 (defn git-metadata?
   [segment]
   (.equalsIgnoreCase ".git" (str segment)))
@@ -66,6 +81,36 @@
                 f))
             (fs/path root)
             (map-indexed vector parts))))
+
+
+(defn- existing-ancestor
+  "The nearest existing path at or above `f`."
+  [f]
+  (first (filter #(fs/exists? % {:nofollow-links true})
+                 (take-while some? (iterate fs/parent (fs/absolutize f))))))
+
+
+(defn- check-permission!
+  [existing f]
+  (when-not (and (fs/writable? existing)
+                 (or (not (fs/directory? existing)) (fs/executable? existing)))
+    (throw (ex-info (format "Cannot write %s: no write permission for %s" f existing)
+                    {:path (str f)}))))
+
+
+(defn check-writable!
+  "Refuse a file that cannot be overwritten, or created below its nearest
+  existing directory."
+  [f]
+  (check-permission! (existing-ancestor f) f))
+
+
+(defn check-deletable!
+  "Refuse an existing file whose directory does not allow removing it."
+  [f]
+  (when (fs/exists? f {:nofollow-links true})
+    (let [dir (fs/parent (fs/absolutize f))]
+      (check-permission! dir dir))))
 
 
 (defn walk-files

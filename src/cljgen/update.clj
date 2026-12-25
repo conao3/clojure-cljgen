@@ -5,6 +5,7 @@
     [cljgen.gen :as gen]
     [cljgen.git :as git]
     [cljgen.paths :as paths]
+    [cljgen.render :as render]
     [cljgen.source :as source]
     [cljgen.store :as store]
     [cljgen.template :as template]
@@ -69,9 +70,12 @@
 
 
 (defn- plan-pair
-  [{:keys [base theirs]} {:keys [read-ours ours-exec? labels]}]
+  "Actions for one pair.  `vacated` holds the output paths whose current file
+  another action moves away or deletes, so they are free to write."
+  [{:keys [base theirs]} {:keys [read-ours ours-exec? labels]} vacated]
   (let [bp (:path base)
-        tp (:path theirs)]
+        tp (:path theirs)
+        read-target #(when-not (vacated tp) (read-ours tp))]
     (cond
       (nil? theirs)
       (let [ours (read-ours bp)]
@@ -82,7 +86,7 @@
           :else [{:op :keep :path bp :note "removed from the template but changed locally; kept"}]))
 
       (nil? base)
-      (let [ours (read-ours tp)
+      (let [ours (read-target)
             {:keys [bytes conflict]} (when ours
                                        (merge-contents ours (byte-array 0) (:bytes theirs) labels))]
         (cond
@@ -95,7 +99,7 @@
       :else
       (let [ours (read-ours bp)
             moved? (not= bp tp)
-            occupied? (and moved? (some? (read-ours tp)))]
+            occupied? (and moved? (some? (read-target)))]
         (cond
           (and (nil? ours)
                (same? (:bytes base) (:bytes theirs))
@@ -121,6 +125,23 @@
               :else [{:op :update :path bp :bytes bytes :exec? exec}])))))))
 
 
+(defn- plan-pairs
+  "Plan every pair.  Starts by assuming that all moves and deletions vacate
+  their path, and plans again without the paths that turn out to be kept."
+  [pairs env]
+  (loop [vacated (set (for [{:keys [base theirs]} pairs
+                            :let [path (:path base)]
+                            :when (and path (not= path (:path theirs)))]
+                        path))]
+    (let [actions (mapcat #(plan-pair % env vacated) pairs)
+          gone (into #{} (keep #(if (= :delete (:op %)) (:path %) (:from %))) actions)
+          kept (remove #(or (gone %) (nil? ((:read-ours env) %))) vacated)]
+      (if (seq kept)
+        (recur (reduce disj vacated kept))
+        (let [written (into #{} (comp (filter :bytes) (map :path)) actions)]
+          (vec (remove #(and (= :delete (:op %)) (written (:path %))) actions)))))))
+
+
 (defn plan
   "Plan the update of `project-dir` from rendered files `base` to `theirs`.
   Returns actions `{:op :path :bytes? :exec? :from? :note?}` where `:op` is
@@ -134,8 +155,8 @@
                       (when (fs/regular-file? f)
                         (fs/read-all-bytes f))))
         ours-exec? (fn [path] (fs/executable? (fs/path project-dir path)))]
-    (vec (mapcat #(plan-pair % {:read-ours read-ours :ours-exec? ours-exec? :labels labels})
-                 (pair-files base theirs)))))
+    (plan-pairs (pair-files base theirs)
+                {:read-ours read-ours :ours-exec? ours-exec? :labels labels})))
 
 
 (defn- prune-empty-dirs!
@@ -151,17 +172,33 @@
         (recur (fs/parent dir))))))
 
 
+(defn- removed-paths
+  "Paths that `actions` delete or move away without writing them again."
+  [actions]
+  (let [written (into #{} (comp (filter :bytes) (map :path)) actions)]
+    (->> actions
+         (keep #(if (= :delete (:op %)) (:path %) (:from %)))
+         (remove written))))
+
+
+(defn- check-permissions!
+  "Refuse the update before the first change when a file cannot be written."
+  [project-dir actions record-path]
+  (doseq [{:keys [path bytes]} actions :when bytes]
+    (paths/check-writable! (fs/path project-dir path)))
+  (doseq [path (removed-paths actions)]
+    (paths/check-deletable! (fs/path project-dir path)))
+  (paths/check-writable! record-path))
+
+
 (defn apply!
   "Write the planned actions into `project-dir`."
   [project-dir actions]
-  (let [written (set (keep #(when (:bytes %) (:path %)) actions))]
-    (doseq [{:keys [path bytes exec?]} actions :when bytes]
-      (gen/write-file! (fs/path project-dir path) bytes exec?))
-    (doseq [{:keys [op path from]} actions
-            :let [gone (cond (= :delete op) path from from)]
-            :when (and gone (not (written gone)))]
-      (fs/delete-if-exists (fs/path project-dir gone))
-      (prune-empty-dirs! project-dir gone))))
+  (doseq [{:keys [path bytes exec?]} actions :when bytes]
+    (gen/write-file! (fs/path project-dir path) bytes exec?))
+  (doseq [path (removed-paths actions)]
+    (fs/delete-if-exists (fs/path project-dir path))
+    (prune-empty-dirs! project-dir path)))
 
 
 (defn- describe
@@ -266,7 +303,10 @@
                          ((:cleanup base-src))
                          (throw e)))]
       (try
-        (let [base (gen/render-template (:dir base-src) (:answers record) builtins {:quiet? true})
+        (let [;; A project generated from an unbalanced template can still
+              ;; update to a revision that fixes it.
+              base (binding [render/*allow-unbalanced?* true]
+                     (gen/render-template (:dir base-src) (:answers record) builtins {:quiet? true}))
               theirs (gen/render-template (:dir theirs-src)
                                           (merge (:answers record) (template/canonical-params params))
                                           builtins {})
@@ -278,6 +318,8 @@
               record-path (fs/normalize to)]
           (gen/preflight-record! project-dir record-path
                                  (keep identity (mapcat (juxt :path :from) actions)))
+          (when-not dry-run
+            (check-permissions! project-dir actions record-path))
           (doseq [action actions]
             (println (describe action)))
           (when-not dry-run

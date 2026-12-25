@@ -167,3 +167,29 @@
                 (render ".git" {})))
         (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"invalid copy glob"
                 (render "folder" {:copy ["["]})))))))
+
+
+(t/deftest yaml-default-values-test
+  (let [default (fn [yaml]
+                  (:default (first (:args (template/parse-config (str "args:\n  - name: x\n    default: " yaml "\n"))))))]
+    (t/testing "unquoted dates and timestamps are ISO 8601 strings"
+      (t/is (= "2026-01-02" (default "2026-01-02")))
+      (t/is (= "2026-01-02T03:04:05Z" (default "2026-01-02T03:04:05Z"))))
+    (t/testing "map keys that are not simple names stay strings, so answers can be read back"
+      (let [value (default "{ci: true, dry-run: 1, a b: 2, org.clojure/clojure: 3, '3.11': 4}")]
+        (t/is (= {:ci true :dry-run 1 "a b" 2 "org.clojure/clojure" 3 "3.11" 4} value))
+        (t/is (= {"x" {"ci" true "dry_run" 1 "a b" 2 "org.clojure/clojure" 3 "3.11" 4}}
+                 (dissoc (template/context {:x value} builtins) "cljgen")))
+        (t/is (= value (get-in (edn/read-string (source/answers-edn {:answers {:x value}})) [:answers :x])))))))
+
+
+(t/deftest parameter-name-test
+  (t/testing "names that EDN cannot read back as a keyword are rejected"
+    (doseq [k ["foo bar" "a;b" "a/b" "a)"]]
+      (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"Invalid parameter name"
+              (template/canonical-params {k 1}))
+            k)
+      (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"\.cljgen\.yml: Invalid parameter name"
+              (template/parse-config (str "args: ['" k "']\n")))
+            k)))
+  (t/is (= {:repo-name 1 :名前 2 :v2 3} (template/canonical-params {"repo_name" 1 "名前" 2 'v2 3}))))

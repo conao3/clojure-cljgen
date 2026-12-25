@@ -97,17 +97,24 @@
 (def cli-spec
   {:spec
    {:help {:desc "Show help" :alias :h :coerce :boolean}
-    :template {:desc "Template name (gen, inspect); update, answers: the record to use when a directory has several"}
+    :template {:desc "Template name (gen, inspect); update, answers: the record to use when a directory has several"
+               :coerce :string}
     :config-dir {:desc "Directory that contains templates/; with --repo, a path inside the repository"
-                 :default-desc "~/.config/cljgen, or the repository root with --repo"}
-    :repo {:desc "Git repository (URL or local path) to read templates from (gen, list, inspect; update: override the recorded one)"}
-    :rev {:desc "Template revision: branch, tag or commit (default: latest on the default branch)"}
+                 :default-desc "~/.config/cljgen, or the repository root with --repo"
+                 :coerce :string}
+    :repo {:desc "Git repository (URL or local path) to read templates from (gen, list, inspect; update: override the recorded one)"
+           :coerce :string}
+    :rev {:desc "Template revision: branch, tag or commit (default: latest on the default branch)"
+          :coerce :string}
     :change-dir {:desc "Output directory (gen) or project directory (update, answers)"
                  :alias :C
+                 :coerce :string
                  :default-desc "."
                  :default "."}
-    :answers-file {:desc "gen, update: keep the answers record in this file instead of the state directory"}
-    :answers-from {:desc "update: read the answers record from this file (for example the record of the old directory) and save it for this directory"}
+    :answers-file {:desc "gen, update: keep the answers record in this file instead of the state directory"
+                   :coerce :string}
+    :answers-from {:desc "update: read the answers record from this file (for example the record of the old directory) and save it for this directory"
+                   :coerce :string}
     :all {:desc "answers: print the path of every record" :coerce :boolean}
     :force {:desc "gen: overwrite existing files" :coerce :boolean}
     :dry-run {:desc "Print what would be written or run, change nothing" :coerce :boolean}
@@ -161,7 +168,7 @@
   (try
     (let [{:keys [opts args]} (cli/parse-args raw-args (assoc cli-spec :restrict true))
           [cmd & args] args
-          home (or *home* (System/getenv "HOME") (str (fs/home)))
+          home (or *home* (paths/env-value (System/getenv) "HOME") (str (fs/home)))
           opts (assoc opts
                       :config-dir (or (:config-dir opts)
                                       (when-not (:repo opts) (str (fs/path home ".config" "cljgen"))))

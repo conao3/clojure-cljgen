@@ -15,6 +15,7 @@
       RenderResult
       TemplateError
       TemplateError$ErrorItem
+      TemplateError$ErrorReason
       TemplateError$ErrorType)))
 
 
@@ -87,11 +88,22 @@
                   (.build)))))
 
 
+(def ^:dynamic *allow-unbalanced?*
+  "When true, `render` accepts unclosed tokens and comments and end tags
+  without a start tag, with Jinjava's output for them."
+  false)
+
+
 (defn- error?
-  "True for fatal template errors and for undefined variables."
+  "True for fatal template errors, undefined variables and unbalanced syntax.
+  Jinjava reports unbalanced syntax as a warning, although an unclosed
+  comment drops the rest of the template from the output."
   [^TemplateError e]
   (or (= TemplateError$ErrorType/FATAL (.getSeverity e))
-      (= TemplateError$ErrorItem/TOKEN (.getItem e))))
+      (= TemplateError$ErrorItem/TOKEN (.getItem e))
+      (and (not *allow-unbalanced?*)
+           (= TemplateError$ErrorItem/TAG (.getItem e))
+           (= TemplateError$ErrorReason/SYNTAX_ERROR (.getReason e)))))
 
 
 (defn render
@@ -101,7 +113,7 @@
   ([template context] (render template context nil))
   ([^String template context source]
    (let [^RenderResult result (.renderForResult ^Jinjava @jinjava template ^java.util.Map context)
-         errors (filter error? (.getErrors result))]
+         errors (filterv error? (.getErrors result))]
      (when (seq errors)
        (throw (ex-info (->> errors
                             (map (fn [^TemplateError e]
