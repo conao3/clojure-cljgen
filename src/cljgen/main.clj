@@ -119,6 +119,8 @@
     :force {:desc "gen: overwrite existing files" :coerce :boolean}
     :dry-run {:desc "Print what would be written or run, change nothing" :coerce :boolean}
     :skip-tasks {:desc "gen: do not run the template's tasks" :coerce :boolean}
+    :resume {:desc "update: finish an interrupted update" :coerce :boolean}
+    :rollback {:desc "update: undo an interrupted update" :coerce :boolean}
     :run-tasks {:desc "update: run the template's tasks after merging" :coerce :boolean}
     :allow-dirty {:desc "update: run even with uncommitted changes or outside git" :coerce :boolean}}})
 
@@ -134,13 +136,14 @@
      "             [-C DIR] [--answers-file FILE] [--force] [--dry-run] [--skip-tasks] ['{:param value}']"
      "  cljgen update [-C DIR] [--template NAME] [--answers-file FILE | --answers-from FILE]"
      "                [--rev REV] [--allow-dirty] [--dry-run] [--run-tasks] ['{:param value}']"
+     "  cljgen update [-C DIR] (--resume | --rollback)"
      "  cljgen answers [-C DIR] [--template NAME] | --all"
      ""
      "Answers records live in $CLJGEN_STATE_DIR, else $XDG_STATE_HOME/cljgen, else ~/.local/state/cljgen."
      ""
      "Options:"
      (cli/format-opts (assoc cli-spec :order [:template :config-dir :repo :rev :change-dir :answers-file
-                                              :answers-from :all :force :dry-run :skip-tasks :run-tasks :allow-dirty :help]))]))
+                                              :answers-from :all :force :dry-run :skip-tasks :run-tasks :allow-dirty :resume :rollback :help]))]))
 
 
 (defn- parse-params
@@ -175,6 +178,8 @@
                       :cache-dir (or *cache-dir* (git/default-cache-dir))
                       :home home
                       :state-dir (str (fs/absolutize (or *state-dir* (store/default-state-dir home)))))]
+      (when (and (or (:resume opts) (:rollback opts)) (not= "update" cmd))
+        (throw (ex-info "--resume and --rollback require update" {})))
       (cond
         (or (:help opts) (= "help" cmd))
         (do (println (help)) 0)

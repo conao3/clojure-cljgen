@@ -414,3 +414,126 @@
             (let [{:keys [exit err]} (update)]
               (t/is (= 0 exit) err)
               (t/is (= "one\n${#xs[@]}\nrest\n" (u/slurp-in project "a.sh"))))))))))
+
+
+(defn- interrupt-after
+  "Fail after a real atomic rename but before the next replay step."
+  [target run]
+  (let [move fs/move]
+    (with-redefs [fs/move (fn [src dest opts]
+                            (let [result (move src dest opts)]
+                              (when (target dest)
+                                (throw (java.io.IOException. "simulated interruption")))
+                              result))]
+      (t/is (string/includes? (:err (run)) "simulated interruption")))))
+
+
+(t/deftest recovery-test
+  (doseq [rollback? [false true]]
+    (u/with-temp-dir
+      (fn [dir]
+        (let [repo (fs/path dir "repo")
+              template (fs/path repo "templates/proj")
+              project (fs/path dir "project")
+              cache (fs/path dir "cache")
+              record (fs/path dir "custom.edn")
+              update! #(u/cli cache "update" "-C" (str project) %)
+              start #(u/cli cache "update" "-C" (str project) "--answers-file" (str record))]
+          (u/init-repo! repo)
+          (u/write! template {".cljgen.yml" "args: []\n" "old/bin" logo-v1 "file" "base"})
+          (u/commit! repo "base")
+          (t/is (= 0 (:exit (u/cli cache "gen" "--repo" (str repo) "--template" "proj"
+                                   "--answers-file" (str record) "-C" (str project)))))
+          (u/init-repo! project)
+          (u/commit! project "base")
+          (u/write! template {"old/bin" nil "new/bin" logo-v2 "file" "target"})
+          (let [revision (u/commit! repo "target")
+                original (slurp (fs/file record))]
+            (if rollback?
+              (interrupt-after #{record} start)
+              (interrupt-after #(fs/starts-with? % project) start))
+            (t/is (= (not rollback?) (= original (slurp (fs/file record)))))
+            (t/is (string/includes? (:err (start)) "--resume"))
+            (t/is (= 1 (:exit (update! "--dry-run"))))
+            (fs/move repo (fs/path dir "offline"))
+            (if rollback?
+              (do
+                (t/is (= revision (:revision (source/read-answers record))))
+                (t/is (not (fs/exists? (fs/path project "old"))))
+                (interrupt-after #{(fs/path project "file")} #(update! "--rollback"))
+                (t/is (= 0 (:exit (update! "--rollback"))))
+                (t/is (= original (slurp (fs/file record))))
+                (t/is (= "" (u/git! project "status" "--porcelain")))
+                (t/is (not (fs/exists? (fs/path project "new")))))
+              (let [checkpoint (u/slurp-in project "file")]
+                (u/write! project {"file" "external edit"})
+                (t/is (string/includes? (:err (update! "--resume")) "File changed"))
+                (t/is (= "external edit" (u/slurp-in project "file")))
+                (u/write! project {"file" checkpoint})
+                (t/is (= 0 (:exit (update! "--resume"))))
+                (t/is (= revision (:revision (source/read-answers record))))
+                (t/is (= "target" (u/slurp-in project "file")))
+                (t/is (= (seq logo-v2) (seq (fs/read-all-bytes (fs/path project "new/bin")))))
+                (t/is (= #{"file" "new/bin"} (u/tree project)))))
+            (t/is (string/includes? (:err (update! "--resume")) "No interrupted update"))))))))
+
+
+(t/deftest migration-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [repo (fs/path dir "repo")
+            template (fs/path repo "templates/proj")
+            project (fs/path dir "project")
+            cache (fs/path dir "cache")
+            update! (fn [& args] (apply u/cli cache "update" "--allow-dirty" "-C" (str project) args))]
+        (u/init-repo! repo)
+        (u/write! template {".cljgen.yml" "args: [old, enabled]\n" "file" "base"})
+        (u/commit! repo "base")
+        (t/is (= 0 (:exit (u/cli cache "gen" "--repo" (str repo) "--template" "proj"
+                                 "-C" (str project) "{:old \"private\" :enabled \"yes\"}"))))
+        (u/write! template {".cljgen.yml" "args: [required, {name: enabled, default: false}, {name: count, default: 1}]\n"
+                            "file" "{{ required }}"})
+        (u/commit! repo "target")
+        (let [original (u/answers cache project "proj")
+              params "{:required \"ready\" :enabled false}"]
+          (doseq [result [(update!) (update! "--dry-run" params)]]
+            (doseq [message ["added required parameter :required" "obsolete parameter :old"
+                             "type change for :enabled: string -> boolean"]]
+              (t/is (string/includes? (:err result) message) (pr-str result)))
+            (t/is (not (string/includes? (:err result) "private")))
+            (t/is (not (string/includes? (:err result) ":count")))
+            (t/is (= original (u/answers cache project "proj")))
+            (t/is (= "base" (u/slurp-in project "file"))))
+          (t/is (= 1 (:exit (update!))))
+          (t/is (= 0 (:exit (update! "--dry-run" params))))
+          (t/is (= 0 (:exit (update! params))))
+          (t/is (= "ready" (u/slurp-in project "file")))
+          (t/is (false? (get-in (u/answers cache project "proj") [:answers :enabled]))))))))
+
+
+(t/deftest resume-conflict-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [repo (fs/path dir "repo")
+            template (fs/path repo "templates/proj")
+            project (fs/path dir "project")
+            cache (fs/path dir "cache")
+            update! (fn [& args] (apply u/cli cache "update" "-C" (str project) args))]
+        (u/init-repo! repo)
+        (u/write! template {".cljgen.yml" "args: []\n" "file" "base\n"})
+        (u/commit! repo "base")
+        (t/is (= 0 (:exit (u/cli cache "gen" "--repo" (str repo) "--template" "proj"
+                                 "-C" (str project)))))
+        (u/write! project {"file" "local\n"})
+        (u/write! template {"file" "target\n"})
+        (let [target (u/commit! repo "target")]
+          (interrupt-after #{(fs/path project "file")} #(update! "--allow-dirty"))
+          (let [merged (u/slurp-in project "file")]
+            (t/is (string/includes? merged "<<<<<<<"))
+            (t/is (= 1 (:exit (update! "--resume" "--rollback"))))
+            (t/is (= 1 (:exit (update! "--resume" "--dry-run"))))
+            (let [result (update! "--resume")]
+              (t/is (= 1 (:exit result)))
+              (t/is (string/includes? (:err result) "conflict file")))
+            (t/is (= merged (u/slurp-in project "file")))
+            (t/is (= target (:revision (u/answers cache project "proj"))))))))))

@@ -9,6 +9,7 @@
     [cljgen.source :as source]
     [cljgen.store :as store]
     [cljgen.template :as template]
+    [cljgen.transaction :as tx]
     [clojure.string :as string])
   (:import
     (java.util
@@ -159,19 +160,6 @@
                 {:read-ours read-ours :ours-exec? ours-exec? :labels labels})))
 
 
-(defn- prune-empty-dirs!
-  [project-dir path]
-  (let [root (fs/canonicalize project-dir)]
-    (loop [dir (fs/parent (fs/canonicalize (fs/path project-dir path)))]
-      (when (and dir
-                 (not= root dir)
-                 (fs/starts-with? dir root)
-                 (fs/directory? dir)
-                 (empty? (fs/list-dir dir)))
-        (fs/delete dir)
-        (recur (fs/parent dir))))))
-
-
 (defn- removed-paths
   "Paths that `actions` delete or move away without writing them again."
   [actions]
@@ -185,20 +173,12 @@
   "Refuse the update before the first change when a file cannot be written."
   [project-dir actions record-path]
   (doseq [{:keys [path bytes]} actions :when bytes]
-    (paths/check-writable! (fs/path project-dir path)))
+    (paths/check-writable! (fs/path project-dir path))
+    (paths/check-deletable! (fs/path project-dir path)))
   (doseq [path (removed-paths actions)]
     (paths/check-deletable! (fs/path project-dir path)))
-  (paths/check-writable! record-path))
-
-
-(defn apply!
-  "Write the planned actions into `project-dir`."
-  [project-dir actions]
-  (doseq [{:keys [path bytes exec?]} actions :when bytes]
-    (gen/write-file! (fs/path project-dir path) bytes exec?))
-  (doseq [path (removed-paths actions)]
-    (fs/delete-if-exists (fs/path project-dir path))
-    (prune-empty-dirs! project-dir path)))
+  (paths/check-writable! record-path)
+  (paths/check-deletable! record-path))
 
 
 (defn- describe
@@ -280,10 +260,40 @@
      :to (or to (gen/record-file (dissoc opts :answers-file) project-dir (:template record)))}))
 
 
-(defn update!
+(defn- answer-type
+  [value]
+  (cond
+    (string? value) "string"
+    (boolean? value) "boolean"
+    (integer? value) "integer"
+    (number? value) "number"
+    (map? value) "map"
+    (sequential? value) "list"
+    :else "other"))
+
+
+(defn migration-diagnostics
+  "Compare saved answers with target args. Only defaults imply a type."
+  [answers {:keys [args]}]
+  (let [answers (template/canonical-params answers)
+        declared (set (map :name args))]
+    (concat
+      (for [{:keys [name default]} args
+            :when (and (nil? default) (nil? (answers name)))]
+        (str "added required parameter " name))
+      (for [k (sort (remove declared (keys answers)))]
+        (str "obsolete parameter " k " (absent from target args)"))
+      (for [{:keys [name default]} args
+            :let [value (answers name)]
+            :when (and (some? default) (some? value)
+                       (not= (answer-type value) (answer-type default)))]
+        (str "type change for " name ": " (answer-type value) " -> " (answer-type default))))))
+
+
+(defn- merge-update!
   "Update the project in `project-dir`.  Returns the exit code: 0 when
   merged cleanly, 1 when conflicts are left in the files."
-  [{:keys [project-dir repo rev params allow-dirty dry-run run-tasks cache-dir] :as opts}]
+  [journal {:keys [project-dir repo rev params allow-dirty dry-run run-tasks cache-dir] :as opts}]
   (let [project-dir (str (fs/normalize (fs/absolutize project-dir)))
         {:keys [record from to]} (find-record (assoc opts :project-dir project-dir))]
     (when-not (:repo record)
@@ -303,6 +313,8 @@
                          ((:cleanup base-src))
                          (throw e)))]
       (try
+        (doseq [message (migration-diagnostics (:answers record) (template/load-config (:dir theirs-src)))]
+          (source/warn message))
         (let [;; A project generated from an unbalanced template can still
               ;; update to a revision that fixes it.
               base (binding [render/*allow-unbalanced?* true]
@@ -323,12 +335,15 @@
           (doseq [action actions]
             (println (describe action)))
           (when-not dry-run
-            (apply! project-dir actions)
-            (source/write-answers! record-path (assoc record
-                                             :repo (:repo r)
-                                             :revision target-sha
-                                             :builtins builtins
-                                             :answers (:answers theirs)))
+            (tx/commit! journal project-dir
+                        (concat (filter :bytes actions) (map #(hash-map :path %) (removed-paths actions)))
+                        record-path
+                        (source/answers-edn (assoc record
+                                              :repo (:repo r)
+                                              :revision target-sha
+                                              :builtins builtins
+                                              :answers (:answers theirs)))
+                        (mapv :path conflicts))
             (when (not= from to)
               (source/warn (format "recorded the answers in %s; %s is no longer used and can be deleted"
                                    to from))))
@@ -356,3 +371,19 @@
         (finally
           ((:cleanup base-src))
           ((:cleanup theirs-src)))))))
+
+
+(defn update!
+  [{:keys [resume rollback project-dir params] :as opts}]
+  (when (and (or resume rollback)
+             (or (and resume rollback) (seq params)
+                 (some opts [:dry-run :run-tasks :repo :rev :template :answers-file :answers-from])))
+    (throw (ex-info "Use update -C DIR with just --resume or --rollback" {})))
+  (tx/with-project opts
+    (fn [journal]
+      (if (or resume rollback)
+        (let [conflicts (tx/recover! journal project-dir rollback)]
+          (source/warn (if rollback "Rolled back update" "Resumed update"))
+          (doseq [path conflicts] (source/warn (str "conflict " path)))
+          (if (seq conflicts) 1 0))
+        (merge-update! journal opts)))))

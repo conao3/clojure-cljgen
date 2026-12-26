@@ -91,9 +91,19 @@ The record stores every answer, including the defaults resolved at generation ti
 
 `update` refuses to run when the project has uncommitted or untracked changes, or is not in a git worktree, so the result can be reviewed with `git diff` and undone. `--allow-dirty` skips this check, but both update and dry run still reject symbolic links and file/directory conflicts on paths used by the template. `update` changes nothing if a file to write or delete, or the record, is not writable. `--dry-run` prints the planned changes, exits 1 if there would be conflicts, and changes nothing.
 
+Before rendering, `update` reports required arguments missing from the saved answers, saved keys absent from the target arguments, and differences between saved value types and target default types. These diagnostics also appear with `--dry-run` and when supplying overrides. Arguments without defaults have no inferred type. Saved values, including undeclared parameters, are retained without coercion. Supply a parameter map to answer new questions or change types.
+
 After merging, `update` saves the new revision and answers in the record, also when there are conflicts: resolve the markers, then commit. Running `update` again from the old revision would redo the merge and conflict again on the hunks already resolved. When there are conflicts, `update` lists the files on stderr and exits 1.
 
 The record is outside the project, so undoing an update with git (`git checkout -- .`, `git reset`) does not restore the old revision in the record, and the next `update` changes nothing. To redo the update, set `:revision` back to the old commit in the record file (`cljgen answers` prints its path).
+
+#### Recovering an interrupted update
+
+Run `cljgen update -C DIR --resume` to finish the staged merge or `cljgen update -C DIR --rollback` to restore the previous files and answers. Use the same state directory and project location. Recovery needs neither the template repository nor the original options, even with a custom answers file. A resumed merge with conflicts exits 1.
+
+Before changing project files, cljgen stages the old and new contents and permissions in a private journal under `$CLJGEN_STATE_DIR/updates` (or the default state directory). It replaces each file atomically and writes the answers last. An interruption can leave a mix of complete old and new files. Normal updates stop while a journal is pending. Recovery checks each file against both versions and refuses to overwrite unrelated edits. Save such edits separately and restore a matching version before retrying recovery. The journal is removed when the merge or rollback completes.
+
+Tasks run outside the transaction. Recovery never runs them.
 
 Tasks do not run on update by default, because they usually create files once (a banner, a lockfile) and later runs would overwrite the local versions. `--run-tasks` runs the new revision's tasks after merging.
 
@@ -123,6 +133,7 @@ cljgen answers --all                   # every record path, one per line
 | `--dry-run` | - | Print what would be written or run; change nothing |
 | `--skip-tasks` | - | `gen`: do not run tasks |
 | `--run-tasks` | - | `update`: run tasks after merging |
+| `--resume`, `--rollback` | - | Finish or undo an interrupted update. Use one with `update` and optionally `-C DIR` |
 | `--allow-dirty` | - | `update`: run with uncommitted changes or outside git |
 | `-h, --help` | - | Show help |
 
