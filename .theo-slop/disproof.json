@@ -1,0 +1,117 @@
+{
+  "stage": 2,
+  "base": "2a82dab06c178a0b1059684708c96cdcd3ed33e5",
+  "summary": {
+    "survived": 5,
+    "disproved": 1,
+    "vetoed": 0
+  },
+  "workflow_actions_lock_needed": false,
+  "findings": [
+    {
+      "id": "A1",
+      "title": "Root marker breaks Git listing",
+      "location": "src/cljgen/git.clj:235-244",
+      "verdict": "survived",
+      "evidence": "Committed empty markers under templates, templates/demo and templates/x. list --repo threw StringIndexOutOfBoundsException (range [10, 9)). Removing only the root marker and committing restored both names. The prefix and suffix share a slash. Local discovery already excludes the root (main.clj:42-52).",
+      "scope": "Keep git/list-templates returning a set and main/run sorting names. Skip only the nameless marker. Preserve the Unicode and config subdirectory cases in main_test.clj:101-112 and gen_test.clj:137."
+    },
+    {
+      "id": "A2",
+      "title": "Local list silently ignores a requested revision",
+      "location": "src/cljgen/main.clj:55-60",
+      "verdict": "survived",
+      "evidence": "On the same Git worktree, list --config-dir DIR --rev missing printed demo and x with exit 0. Local inspect rejected it with --rev needs --repo (source.clj:82). Even a Git-backed local directory bypasses resolve-rev. Help and README.md:127 scope list revisions to --repo.",
+      "scope": "Reject this invalid CLI combination only. Preserve uncommitted local discovery and explicit repository revisions. main_test.clj:36-45 exercises that distinction for inspect."
+    },
+    {
+      "id": "A3",
+      "title": "A parent record blocks a nested project",
+      "location": "src/cljgen/store.clj:54-88",
+      "verdict": "survived",
+      "evidence": "With separate home and state, gen demo into ~/p succeeded. Generating x into ~/p/demo.edn failed before writing its output. The regular file answers/home/p/demo.edn would have to contain x.edn. The control ~/p/other.edn succeeded and answers --all showed both successful records. Escaping template slashes cannot prevent this component collision.",
+      "scope": "Only the bug survives. Preserve documented paths (README.md:161,197 and test/e2e-update.sh:75,142), existing records, record-path and record-template, answers lookup, and update selection and relocation (update.clj:239-260, update_test.clj:227-265). Require compatibility checks in both creation orders before changing storage."
+    },
+    {
+      "id": "A4",
+      "title": "Recovery reaches state with unrelated options",
+      "location": "src/cljgen/update.clj:376-382",
+      "verdict": "survived",
+      "evidence": "For both --resume and --rollback, each of --force, --all, --allow-dirty, --skip-tasks and explicit --config-dir DIR reached No interrupted update and the run left an updates lock. The --dry-run control failed at option validation. Exit 1 alone hides the difference. README.md:136 limits recovery to the mode and optional project directory.",
+      "scope": "Validate explicit CLI flags before main/run injects a default config directory. Preserve direct update! callers and ordinary recovery. Check diagnostics and absence of state creation alongside the journal tests in update_test.clj:456-478,533-538."
+    },
+    {
+      "id": "P1",
+      "title": "Indexed NUL scan for large text",
+      "location": "10wh.md and src/cljgen/template.clj:241-253",
+      "verdict": "survived",
+      "evidence": "Repeated the supplied fast predicate with alternating AB and BA order. Median paired speedup was 25.63x and minimum was 22.80x. All 65536 two-byte arrays and the six supplied fixtures agreed. Both implementations retain strict UTF-8 decoding.",
+      "scope": "Keep public text? and boolean results for byte arrays. Preserve malformed, NUL and Unicode behavior (template_test.clj:70-72), copy bypass (template.clj:312) and three-way merge classification (update.clj:63). No native or whole-command speedup inferred."
+    },
+    {
+      "id": "CI1",
+      "title": "Cancel superseded pull request runs",
+      "location": "ci-wins.md and .github/workflows/ci.yml",
+      "verdict": "disproved",
+      "evidence": "The 307 seconds are the remainder of a 367-second check assuming cancellation after 60 seconds. The cited run was a master push. No measured overlapping PR pair or realized saving supports the change. Isolated savings are zero.",
+      "scope": "Leave CI unchanged. Makefile already builds the CLI before integration checks. The final nix build took zero reported seconds and no warm-cache comparison supports a separate win."
+    }
+  ],
+  "benchmark": {
+    "id": "P1",
+    "order": "Alternating AB and BA starting with AB after four warmup pairs. Eight calls per sample on 1 MiB of repeated abc plus LF.",
+    "paired_ns_A_B": [
+      [
+        60673438,
+        2219014
+      ],
+      [
+        65212098,
+        2417315
+      ],
+      [
+        57169325,
+        2225324
+      ],
+      [
+        62118858,
+        2292927
+      ],
+      [
+        60706702,
+        2314950
+      ],
+      [
+        57240833,
+        2428672
+      ],
+      [
+        55819889,
+        2233516
+      ],
+      [
+        58103030,
+        2272144
+      ],
+      [
+        58626965,
+        2363593
+      ],
+      [
+        68294401,
+        2491788
+      ],
+      [
+        57122203,
+        2329251
+      ],
+      [
+        57800661,
+        2534603
+      ]
+    ]
+  },
+  "sleep_candidates": [],
+  "test_purge": [],
+  "dead_code_candidates": []
+}
