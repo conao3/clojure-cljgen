@@ -242,7 +242,11 @@
   "True when `bytes` is valid UTF-8 without NUL bytes.  Only such files are
   rendered; everything else is copied byte for byte."
   [^bytes bytes]
-  (and (not (some zero? bytes))
+  (and (loop [i 0]
+         (cond
+           (= i (alength bytes)) true
+           (zero? (aget bytes i)) false
+           :else (recur (inc i))))
        (try
          (-> StandardCharsets/UTF_8
              .newDecoder

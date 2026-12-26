@@ -163,6 +163,8 @@ Each record is one file per generated directory and template. The directory is c
 
 `/` in a template name is written `%2F` (and `%` is written `%25`). Several templates generated into one directory get one record each; `update` and `answers` then need `--template` to choose one. Generating a template into a directory again replaces its record.
 
+If a project directory such as `~/p/demo.edn` would collide with the record for template `demo` in `~/p`, the existing record stays in place. The new record goes under `<state>/answers/overflow/`. Run `cljgen answers --all` to see the exact paths.
+
 ```clojure
 ;; Written by cljgen; `cljgen update` reads it to merge template changes.
 {:template "project/clojure"

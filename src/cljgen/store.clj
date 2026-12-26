@@ -52,13 +52,15 @@
       (str dir))))
 
 
-(defn- key-dir
-  "Directory holding the records of `key`: `answers/home/<relative path>`
-  or `answers/abs/<absolute path>`."
+(defn- record-dirs
+  "Keep the usual layout first. In the fallback tree every project
+  component ends in _, so it can never collide with an .edn record."
   [state-dir key]
-  (let [abs? (string/starts-with? key "/")
+  (let [root (fs/path state-dir "answers")
+        kind (if (string/starts-with? key "/") "abs" "home")
         parts (remove #{""} (string/split key #"/"))]
-    (apply fs/path state-dir "answers" (if abs? "abs" "home") parts)))
+    [(apply fs/path root kind parts)
+     (apply fs/path root "overflow" kind (map #(str % "_") parts))]))
 
 
 (defn- record-file-name
@@ -84,21 +86,31 @@
 (defn record-path
   "Path of the record for `template` generated into the directory with `key`."
   [state-dir key template]
-  (fs/path (key-dir state-dir key) (record-file-name template)))
+  (let [[dir overflow] (record-dirs state-dir key)
+        filename (record-file-name template)
+        path (fs/path dir filename)
+        alternate (fs/path overflow filename)]
+    (if (or (fs/regular-file? alternate)
+            (fs/directory? path {:nofollow-links true})
+            (some #(and (string/ends-with? (str %) ".edn")
+                        (fs/regular-file? % {:nofollow-links true}))
+                  (take-while some? (iterate fs/parent dir))))
+      alternate
+      path)))
 
 
 (defn project-records
-  "Return `{:dir <directory searched> :paths [record paths]}` for `key`."
+  "Return `{:dir <primary directory> :paths [record paths]}` for `key`."
   [state-dir key]
-  (let [dir (key-dir state-dir key)]
-    {:dir (str dir)
-     :paths (if (fs/directory? dir)
-              (->> (fs/list-dir dir)
-                   (filter #(and (fs/regular-file? %) (string/ends-with? (str (fs/file-name %)) ".edn")))
-                   (map str)
-                   sort
-                   vec)
-              [])}))
+  (let [dirs (record-dirs state-dir key)]
+    {:dir (str (first dirs))
+     :paths (->> dirs
+                 (filter fs/directory?)
+                 (mapcat fs/list-dir)
+                 (filter #(and (fs/regular-file? %) (string/ends-with? (str %) ".edn")))
+                 (map str)
+                 sort
+                 vec)}))
 
 
 (defn all-records

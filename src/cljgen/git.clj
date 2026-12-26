@@ -239,6 +239,7 @@
     (->> (string/split
            (git ["--git-dir" git-dir "ls-tree" "-r" "-z" "--name-only" sha "--" prefix])
            #"\u0000")
+         (remove #{(str prefix ".cljgen.yml")})
          (filter #(string/ends-with? % "/.cljgen.yml"))
          (map #(subs % (count prefix) (- (count %) (count "/.cljgen.yml"))))
          set)))

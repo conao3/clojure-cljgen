@@ -106,8 +106,11 @@
       (let [repo (fs/path dir "repo")
             cache (fs/path dir "cache")]
         (u/init-repo! repo)
-        (u/write! (fs/path repo "templates") {"日本語/.cljgen.yml" "" "plain/.cljgen.yml" ""})
+        (u/write! (fs/path repo "templates") {".cljgen.yml" "" "日本語/.cljgen.yml" "" "plain/.cljgen.yml" ""})
         (u/commit! repo "templates")
+        (let [{:keys [exit err]} (u/cli cache "list" "--config-dir" (str repo) "--rev" "missing")]
+          (t/is (= 1 exit))
+          (t/is (re-find #"--rev needs --repo" err)))
         (doseq [option ["--config-dir" "--repo"]]
           (t/is (= "plain\n日本語\n" (:out (u/cli cache "list" option (str repo)))) option))))))
 
@@ -122,3 +125,42 @@
       (doseq [xdg ["" "relative"]]
         (t/is (= "/home/u/.local/state/cljgen" (state {"CLJGEN_STATE_DIR" "" "XDG_STATE_HOME" xdg})))
         (t/is (= "/home/u/.cache/cljgen" (cache {"CLJGEN_CACHE_DIR" "" "XDG_CACHE_HOME" xdg})))))))
+
+
+(t/deftest nested-records-test
+  (doseq [parent-first? [true false]]
+    (u/with-temp-dir
+      (fn [dir]
+        (let [cache (fs/path dir "cache")
+              repo (fs/path dir "repo")
+              parent (fs/path (u/home-dir cache) "p")
+              child (fs/path parent "demo.edn")
+              projects [[parent "demo"] [child "x"]]
+              order (if parent-first? projects (reverse projects))]
+          (u/init-repo! repo)
+          (doseq [[_ name] projects]
+            (u/write! (fs/path repo "templates" name) {".cljgen.yml" "" "file" name}))
+          (u/commit! repo "templates")
+          (doseq [[project name] order]
+            (let [{:keys [exit err]} (u/cli cache "gen" "--repo" (str repo) "--template" name "-C" (str project))]
+              (t/is (= 0 exit) err)))
+          (t/is (fs/regular-file? (fs/path (u/state-dir cache) "answers/home/p"
+                                          (if parent-first? "demo.edn" "demo.edn/x.edn"))))
+          (t/is (= 2 (count (store/all-records (u/state-dir cache)))))
+          (doseq [[project name] projects]
+            (t/is (= name (u/slurp-in project "file")))
+            (t/is (= 0 (:exit (u/cli cache "answers" "-C" (str project) "--template" name))))
+            (t/is (= 0 (:exit (u/cli cache "update" "-C" (str project) "--allow-dirty"))))
+            (t/is (fs/regular-file? (u/record-path cache project name)))))))))
+
+
+(t/deftest recovery-options-test
+  (u/with-temp-dir
+    (fn [dir]
+      (let [cache (fs/path dir "cache")]
+        (doseq [mode ["--resume" "--rollback"]
+                extra [["--force"] ["--all"] ["--allow-dirty"] ["--skip-tasks"] ["--config-dir" "."] ["{}"]]]
+          (let [{:keys [exit err]} (apply u/cli cache "update" "-C" (str dir) mode extra)]
+            (t/is (= 1 exit))
+            (t/is (re-find #"just --resume or --rollback" err))
+            (t/is (not (fs/exists? (u/state-dir cache))))))))))

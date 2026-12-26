@@ -54,6 +54,8 @@
 
 (defn- list-templates
   [{:keys [config-dir repo rev cache-dir]}]
+  (when (and rev (not repo))
+    (throw (ex-info "--rev needs --repo" {})))
   (if repo
     (let [r (git/open-repo repo cache-dir)]
       (git/list-templates r (git/resolve-rev r rev) (source/repo-path (or config-dir "."))))
@@ -171,6 +173,10 @@
   (try
     (let [{:keys [opts args]} (cli/parse-args raw-args (assoc cli-spec :restrict true))
           [cmd & args] args
+          _ (when (and (= "update" cmd) (or (:resume opts) (:rollback opts))
+                       (not (:help opts))
+                       (or (seq args) (seq (dissoc opts :change-dir :resume :rollback))))
+              (throw (ex-info "Use update -C DIR with just --resume or --rollback" {})))
           home (or *home* (paths/env-value (System/getenv) "HOME") (str (fs/home)))
           opts (assoc opts
                       :config-dir (or (:config-dir opts)
