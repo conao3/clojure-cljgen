@@ -1,0 +1,117 @@
+Base 74513313de464eb18d8546babdf32952a678209b
+CLI
+Usage:
+  cljgen list [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]
+  cljgen inspect --template NAME [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]
+  cljgen gen --template NAME [--config-dir DIR | --repo REPO [--config-dir DIR] [--rev REV]]
+             [-C DIR] [--answers-file FILE] [--force] [--dry-run] [--skip-tasks] ['{:param value}']
+  cljgen update [-C DIR] [--template NAME] [--answers-file FILE | --answers-from FILE]
+                [--rev REV] [--allow-dirty] [--dry-run] [--run-tasks] ['{:param value}']
+  cljgen update [-C DIR] (--resume | --rollback)
+  cljgen answers [-C DIR] [--template NAME] | --all
+
+Answers records live in $CLJGEN_STATE_DIR, else $XDG_STATE_HOME/cljgen, else ~/.local/state/cljgen.
+
+Options:
+      --template      Template name (gen, inspect); update, answers: the record
+                      to use when a directory has several
+      --config-dir    Directory that contains templates/; with --repo, a path
+                      inside the repository (default: ~/.config/cljgen, or the
+                      repository root with --repo)
+      --repo          Git repository (URL or local path) to read templates from
+                      (gen, list, inspect; update: override the recorded one)
+      --rev           Template revision: branch, tag or commit (default: latest
+                      on the default branch)
+  -C, --change-dir    Output directory (gen) or project directory (update,
+                      answers) (default: .)
+      --answers-file  gen, update: keep the answers record in this file instead
+                      of the state directory
+      --answers-from  update: read the answers record from this file (for
+                      example the record of the old directory) and save it for
+                      this directory
+      --all           answers: print the path of every record
+      --force         gen: overwrite existing files
+      --dry-run       Print what would be written or run, change nothing
+      --skip-tasks    gen: do not run the template's tasks
+      --run-tasks     update: run the template's tasks after merging
+      --allow-dirty   update: run even with uncommitted changes or outside git
+      --resume        update: finish an interrupted update
+      --rollback      update: undo an interrupted update
+  -h, --help          Show help
+Public Vars (ns-publics, qualified names and arglists)
+cljgen.gen/gen! ([{:keys [out-dir params answers-file force dry-run skip-tasks today], :as opts}])
+cljgen.gen/preflight-record! ([out-dir answers-path output-paths])
+cljgen.gen/record-file ([{:keys [answers-file state-dir home]} dir template])
+cljgen.gen/render-template ([dir params builtins {:keys [quiet?]}])
+cljgen.gen/run-tasks! ([tasks dir])
+cljgen.gen/write-file! ([path bytes exec?])
+cljgen.git/default-cache-dir ([] [env])
+cljgen.git/export! ([{:keys [repo git-dir], :as r} sha path out-dir])
+cljgen.git/git ([args & {:as opts}])
+cljgen.git/git-available? ([])
+cljgen.git/git-ok? ([args & {:as opts}])
+cljgen.git/list-templates ([{:keys [git-dir]} sha dir])
+cljgen.git/local-repo? ([repo])
+cljgen.git/local-source ([template-dir])
+cljgen.git/merge-file ([ours base theirs [ours-label base-label theirs-label]])
+cljgen.git/open-repo ([repo cache-dir])
+cljgen.git/resolve-rev ([{:keys [repo git-dir url?]} rev])
+cljgen.git/run ([argv & {:keys [dir env]}])
+cljgen.git/template-exists? ([{:keys [git-dir]} sha path])
+cljgen.git/worktree-status ([dir])
+cljgen.main/*cache-dir* dynamic
+cljgen.main/*home* dynamic
+cljgen.main/*state-dir* dynamic
+cljgen.main/-main ([& raw-args])
+cljgen.main/cli-spec var
+cljgen.main/run ([raw-args])
+cljgen.paths/check-deletable! ([f])
+cljgen.paths/check-directory! ([root])
+cljgen.paths/check-entry! ([f kind])
+cljgen.paths/check-writable! ([f])
+cljgen.paths/checked-path ([root relative kind])
+cljgen.paths/env-value ([env k])
+cljgen.paths/git-metadata? ([segment])
+cljgen.paths/relative-path! ([path])
+cljgen.paths/walk-files ([root reject-links?])
+cljgen.paths/xdg-value ([env k])
+cljgen.render/*allow-unbalanced?* dynamic
+cljgen.render/context-key ([k])
+cljgen.render/render ([template context] [template context source])
+cljgen.render/template-context ([params])
+cljgen.source/answers-edn ([{:keys [template repo path revision not-updatable builtins answers]}])
+cljgen.source/export-template ([r sha path])
+cljgen.source/open-template ([{:keys [template config-dir repo rev cache-dir]}])
+cljgen.source/read-answers ([file])
+cljgen.source/repo-path ([& parts])
+cljgen.source/short-sha ([sha])
+cljgen.source/template-path ([config-dir template])
+cljgen.source/warn ([msg])
+cljgen.source/write-answers! ([file record])
+cljgen.store/all-records ([state-dir])
+cljgen.store/canonical-dir ([dir])
+cljgen.store/default-state-dir ([home] [home env])
+cljgen.store/project-key ([home dir])
+cljgen.store/project-records ([state-dir key])
+cljgen.store/record-path ([state-dir key template])
+cljgen.store/record-template ([path])
+cljgen.template/builtins ([] [date])
+cljgen.template/canonical-key ([k])
+cljgen.template/canonical-params ([params])
+cljgen.template/config-file var
+cljgen.template/context ([answers builtins])
+cljgen.template/legacy-answers-file var
+cljgen.template/load-config ([template-dir])
+cljgen.template/parse-config ([s])
+cljgen.template/render-files ([template-dir config ctx])
+cljgen.template/render-tasks ([config ctx])
+cljgen.template/resolve-answers ([config params builtins])
+cljgen.template/run-task! ([{:keys [display argv]} dir])
+cljgen.template/text? ([bytes])
+cljgen.transaction/commit! ([journal project-dir changes record-path answers conflicts])
+cljgen.transaction/recover! ([journal project-dir rollback])
+cljgen.transaction/with-project ([{:keys [project-dir state-dir dry-run resume rollback]} f])
+cljgen.update/migration-diagnostics ([answers {:keys [args]}])
+cljgen.update/pair-files ([base theirs])
+cljgen.update/plan ([project-dir base theirs labels])
+cljgen.update/update! ([{:keys [resume rollback project-dir params], :as opts}])

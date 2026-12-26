@@ -1,0 +1,41 @@
+{
+  "base": "74513313de464eb18d8546babdf32952a678209b",
+  "stage": 1,
+  "findings": [
+    {
+      "id": "A1",
+      "location": "src/cljgen/git.clj:235-244",
+      "title": "Git list crashes on a root marker",
+      "reproduce": "Commit empty templates/.cljgen.yml and templates/good/.cljgen.yml in a temporary Git repo. Run list --repo DIR.",
+      "observed": "StringIndexOutOfBoundsException, range [10, 9) for length 21. The marker has no name between prefix and suffix.",
+      "expected": "Skip the root marker and list good, matching local discovery."
+    },
+    {
+      "id": "A2",
+      "location": "src/cljgen/main.clj:55-60",
+      "title": "Local list ignores revision",
+      "reproduce": "Run list --config-dir DIR --rev missing on the same fixture.",
+      "observed": "Printed good and returned 0. Local discovery never consumes rev.",
+      "expected": "Reject --rev without --repo as open-template does for inspect and gen."
+    },
+    {
+      "id": "A3",
+      "location": "src/cljgen/store.clj:54-88",
+      "title": "Nested project collides with an answers record",
+      "reproduce": "In a fresh home with separate state, generate template demo into p, then template x into p/demo.edn. Both templates have empty configs and one plain file.",
+      "observed": "First gen exited 0. Second exited 1 with Not a directory. answers/home/p/demo.edn must be both the first record and the parent of x.edn.",
+      "expected": "Allow both records to coexist. Check backward compatibility before changing the layout."
+    },
+    {
+      "id": "A4",
+      "location": "src/cljgen/update.clj:376-382",
+      "title": "Recovery accepts unrelated flags",
+      "reproduce": "Run update --resume --force -C DIR with a fresh state directory.",
+      "observed": "Reached recovery and reported No interrupted update for this project. The option check omits force, all, allow-dirty, skip-tasks and config-dir.",
+      "expected": "Reject unrelated flags before opening state, consistent with README line 136."
+    }
+  ],
+  "test_purge": [],
+  "sleep_candidates": [],
+  "dead_code_candidates": []
+}

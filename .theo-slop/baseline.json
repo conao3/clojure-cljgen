@@ -1,0 +1,97 @@
+{
+  "base": "74513313de464eb18d8546babdf32952a678209b",
+  "command": [
+    "java",
+    "-cp",
+    "src:resources:test:/tmp/t30266/*",
+    "clojure.main",
+    "-m",
+    "kaocha.runner"
+  ],
+  "environment": "Linux VM, OpenJDK 21.0.13. All deps-lock.json jars downloaded and SHA256 verified in /tmp/t30266. Nix and Clojure CLI absent. Direct Kaocha test alias equivalent, excluding make check native-image and sample integration checks.",
+  "method": "One unmeasured smoke run, then ten sequential fresh JVMs timed with monotonic_ns including startup.",
+  "runs": [
+    {
+      "run": 1,
+      "seconds": 5.46461294,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    },
+    {
+      "run": 2,
+      "seconds": 5.727220311,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    },
+    {
+      "run": 3,
+      "seconds": 5.039841421,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    },
+    {
+      "run": 4,
+      "seconds": 5.106576851,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    },
+    {
+      "run": 5,
+      "seconds": 5.286538441,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    },
+    {
+      "run": 6,
+      "seconds": 5.380402746,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    },
+    {
+      "run": 7,
+      "seconds": 5.681886006,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    },
+    {
+      "run": 8,
+      "seconds": 5.017787418,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    },
+    {
+      "run": 9,
+      "seconds": 5.196820288,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    },
+    {
+      "run": 10,
+      "seconds": 5.196231297,
+      "tests": 37,
+      "assertions": 414,
+      "failures": 0,
+      "exit": 0
+    }
+  ],
+  "median_seconds": 5.2416793644999995,
+  "observed_flaky_runs": 0
+}
